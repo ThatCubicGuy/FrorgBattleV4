@@ -15,7 +15,7 @@ public class EnqueueActionReactionFunction : CommandReactionFunction
     {
         var commands = GetRelation(holder, env, args).Select(context => new EnqueueActionCommand
         {
-            Decision = new TurnDecision(Link, context.Target),
+            Decision = new ShardLinkDecision(Link, context.Target),
             Type = Type,
             Relation = context with { Target = context.Actor },
         });

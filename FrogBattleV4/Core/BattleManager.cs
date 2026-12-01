@@ -16,17 +16,12 @@ public sealed partial class BattleManager
 {
     private readonly SeededBattleRng _rng;
     private readonly CommandResolver _commandResolver;
-    private readonly FighterRegistry _fighterRegistry;
-    private readonly ShardRegistry _shardRegistry;
-    private readonly StatusEffectRegistry _statusEffectRegistry;
+    private readonly RegistryManager _registryManager;
     private CommandBuilder _commandBuilder;
 
-    private BattleManager(
-        ImmutableDictionary<EntityUid, EntityInstance> entities,
+    private BattleManager(ImmutableDictionary<EntityUid, EntityInstance> entities,
         ImmutableDictionary<TeamUid, TeamInstance> teams,
-        FighterRegistry fighterRegistry,
-        ShardRegistry shardRegistry,
-        StatusEffectRegistry statusEffectRegistry)
+        RegistryManager registryManager)
     {
         CreationTime = DateTime.UtcNow.Ticks;
         _rng = new SeededBattleRng(CreationTime.GetHashCode());
@@ -35,9 +30,7 @@ public sealed partial class BattleManager
 
         Entities = entities;
         Teams = teams;
-        _fighterRegistry = fighterRegistry;
-        _shardRegistry = shardRegistry;
-        _statusEffectRegistry = statusEffectRegistry;
+        _registryManager = registryManager;
     }
 
     public ImmutableDictionary<EntityUid, EntityInstance> Entities { get; private set; }
@@ -79,35 +72,26 @@ public sealed partial class BattleManager
                 Actor = action.Actor,
             });
 
+            // Player decision happens here
             var decision = await action.GetDecisionAsync(env, cancellationToken);
 
-            var state = new LinkResolutionState(action.Actor, [
-                new TargetingContext
-                {
-                    Target = decision.MainTarget,
-                    Rank = 0,
-                },
-            ], [], 0);
-
-            // You can submit a shard link that contains unusable shards,
-            // but if said shards don't become usable by the time
-            // they need to be executed, the shard link stops.
-            foreach (var shard in decision.Link.Select(_shardRegistry.Get).TakeWhile(s => s.IsUsable(state, env)))
+            switch (decision)
             {
-                shard.Resolve(ref state, env, _commandBuilder, _rng);
-                state = state with
-                {
-                    CurrentShardIndex = state.CurrentShardIndex + 1,
-                };
+                case ShardLinkDecision shardLinkDecision:
+                    ExecuteShardLink(shardLinkDecision, action, env);
+                    break;
+                case ConsumableDecision consumableDecision:
+                    ExecuteConsumable(consumableDecision, action, env);
+                    break;
+                default:
+                    Logger.WriteLog("Unhandled decision type: " + decision.GetType().Name);
+                    break;
             }
 
-            // Flush shard link commands
+            // Flush added commands
             _commandBuilder.Flush(_commandResolver);
-            // Flush reaction commands from shard link resolution
+            // Flush potential reaction commands from resolution
             _commandBuilder.FlushClean(_commandResolver);
-
-            // Check whether the battle should continue
-            
 
             // Reschedule actions
             Scheduler.Schedule(new ScheduledTurn(action.Actor, 10000 / new StatQuery
@@ -124,6 +108,15 @@ public sealed partial class BattleManager
         }
 
         OnBattleEnded();
+    }
+
+    /// <summary>
+    /// Returns a new battle environment populated with the current entities and teams, and no subjective modifiers.
+    /// </summary>
+    /// <returns>A new <see cref="BattleEnvironment"/> instance.</returns>
+    public BattleEnvironment GetEnvironment()
+    {
+        return new BattleEnvironment(Entities, Teams, _registryManager.Fighters, _registryManager.Shards, [/*TODO*/]);
     }
 
     private ScheduledTurn GetScheduledAction(EntityUid entity)
@@ -146,12 +139,39 @@ public sealed partial class BattleManager
         }.Calculate(env), Teams[Entities[entity].Team].Provider));
     }
 
-    /// <summary>
-    /// Returns a new battle environment populated with the current entities and teams, and no subjective modifiers.
-    /// </summary>
-    /// <returns>A new <see cref="BattleEnvironment"/> instance.</returns>
-    public BattleEnvironment GetEnvironment()
+    private void ExecuteShardLink(ShardLinkDecision decision, IAction action, BattleEnvironment env)
     {
-        return new BattleEnvironment(Entities, Teams, _fighterRegistry, _shardRegistry, [/*TODO*/]);
+        var state = new LinkResolutionState(action.Actor, [
+            new TargetingContext
+            {
+                Target = decision.MainTarget,
+                Rank = 0,
+            },
+        ], [], 0);
+
+        // You can submit a shard link that contains unusable shards,
+        // but if said shards don't become usable by the time
+        // they need to be executed, the shard link stops.
+        foreach (var shard in decision.Link.Select(_registryManager.GetShard).TakeWhile(s => s.IsUsable(state, env)))
+        {
+            shard.Resolve(ref state, env, _commandBuilder, _rng);
+            state = state with
+            {
+                CurrentShardIndex = state.CurrentShardIndex + 1,
+            };
+        }
+    }
+
+    private bool ExecuteConsumable(ConsumableDecision decision, IAction action, BattleEnvironment env)
+    {
+        var consumable = _registryManager.GetConsumable(decision.Consumable);
+        var instance = Entities[action.Actor].Consumables[decision.Consumable];
+
+        if (instance.Cooldown != 0 || instance.UseCount >= consumable.MaxUses) return false;
+
+        consumable.Resolve(action.Actor, decision.Target, env, _commandBuilder);
+        instance.UseCount += 1;
+        instance.Cooldown = consumable.Cooldown;
+        return true;
     }
 }

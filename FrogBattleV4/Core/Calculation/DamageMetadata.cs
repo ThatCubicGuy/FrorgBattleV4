@@ -6,7 +6,7 @@ namespace FrogBattleV4.Core.Calculation;
 /// modifiers can apply to specific kinds of damage.
 /// </summary>
 /// <param name="Form">Form of the damage (blunt, slash, pierce, bullet, blast, magic...).</param>
-/// <param name="Source">Source of the damage (link, dot, follow-up, soul-link...)</param>
+/// <param name="Source">Source of the damage (link, dot, follow-up, cross-link...)</param>
 public record DamageMetadata(
     DamageForm Form = default,
     DamageSource Source = default)

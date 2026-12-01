@@ -89,22 +89,17 @@ public class TurnScheduler
     /// Enqueues an instant action into the action queue.
     /// </summary>
     /// <param name="action">Action to enqueue.</param>
-    public void EnqueueInstant(InstantAction action)
+    /// <param name="type">The type of action determines the order in which it gets enqueued.</param>
+    public void EnqueueInstant(InstantAction action, ActionType type)
     {
         _actionTimeline.Enqueue(action);
+        // TODO: use type to actually sort actions
     }
 
     public void RemoveActionsOf(EntityUid entity)
     {
         var turn = _turnTimeline.UnorderedItems.Single(tuple => tuple.Element.Actor == entity).Element;
         _turnTimeline.Remove(turn, out _, out _);
-    }
-
-    public IOrderedEnumerable<TimelineItem> GetOrderedActions()
-    {
-        return _turnTimeline.UnorderedItems
-            .Select(tuple => new TimelineItem(tuple.Element.Actor, tuple.Priority.ActionValue - _now))
-            .OrderBy(item => item.CurrentActionValue);
     }
 
     /// <summary>
@@ -122,8 +117,6 @@ public class TurnScheduler
             ActionValue = Math.Max(_now, priority.ActionValue - turn.BaseActionValue * percentValue),
         });
     }
-
-    public readonly record struct TimelineItem(EntityUid Actor, double CurrentActionValue);
 
     private readonly record struct PriorityKey(double ActionValue, long Sequence) : IComparable<PriorityKey>
     {

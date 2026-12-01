@@ -21,14 +21,14 @@ public abstract class AmountFormula
     /// </summary>
     public required double RankFalloff { get; init; }
 
-    public abstract double Resolve(ShardResolutionScope scope, BattleEnvironment env);
+    public abstract double Resolve(ResolutionScope scope, BattleEnvironment env);
 
-    private double GetFalloffModifier(ShardResolutionScope scope) => Math.Pow(1 - RankFalloff, scope.Targeting.Rank);
+    private double GetFalloffModifier(ResolutionScope scope) => Math.Pow(1 - RankFalloff, scope.Targeting.Rank);
 
     public sealed class Flat : AmountFormula
     {
         public required double Amount { get; init; }
-        public override double Resolve(ShardResolutionScope scope, BattleEnvironment env)
+        public override double Resolve(ResolutionScope scope, BattleEnvironment env)
         {
             return Amount * GetFalloffModifier(scope);
         }
@@ -38,7 +38,7 @@ public abstract class AmountFormula
     {
         public required StatName Scalar { get; init; }
         public required double Ratio { get; init; }
-        public override double Resolve(ShardResolutionScope scope, BattleEnvironment env)
+        public override double Resolve(ResolutionScope scope, BattleEnvironment env)
         {
             return new StatQuery
             {
@@ -53,7 +53,7 @@ public abstract class AmountFormula
     {
         public required PoolName Pool { get; init; }
         public required double Ratio { get; init; }
-        public override double Resolve(ShardResolutionScope scope, BattleEnvironment env)
+        public override double Resolve(ResolutionScope scope, BattleEnvironment env)
         {
             return env.GetPoolValue(scope.User, Pool) * Ratio * GetFalloffModifier(scope);
         }

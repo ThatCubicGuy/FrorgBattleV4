@@ -5,12 +5,15 @@ using FrogBattleV4.Core.Modifiers.StatusEffects;
 
 namespace FrogBattleV4.Core.Abilities.Components;
 
-public class DebuffComponent : ShardComponent
+/// <summary>
+/// Generates effect commands with a chance of applying certain effects to the given targets.
+/// </summary>
+public class DebuffComponent : CommandComponent
 {
     public required EffectChanceFormula Chance { get; init; }
     public required ApplyEffectData Data { get; init; }
 
-    public override void GenerateCommands(ShardResolutionScope scope, BattleEnvironment env, CommandBuilder builder)
+    public override void GenerateCommands(ResolutionScope scope, BattleEnvironment env, CommandBuilder builder)
     {
         builder.Emit(new ApplyEffectCommand
         {
@@ -32,11 +35,11 @@ public abstract record EffectChanceFormula
 {
     private EffectChanceFormula() { }
 
-    public abstract double Resolve(ShardResolutionScope scope, ApplyEffectData data, BattleEnvironment env);
+    public abstract double Resolve(ResolutionScope scope, ApplyEffectData data, BattleEnvironment env);
 
     public sealed record Fixed(double Chance) : EffectChanceFormula
     {
-        public override double Resolve(ShardResolutionScope scope, ApplyEffectData data, BattleEnvironment env)
+        public override double Resolve(ResolutionScope scope, ApplyEffectData data, BattleEnvironment env)
         {
             return Chance;
         }
@@ -44,7 +47,7 @@ public abstract record EffectChanceFormula
 
     public sealed record Base(double Chance) : EffectChanceFormula
     {
-        public override double Resolve(ShardResolutionScope scope, ApplyEffectData data, BattleEnvironment env)
+        public override double Resolve(ResolutionScope scope, ApplyEffectData data, BattleEnvironment env)
         {
             return new EffectChanceQuery
             {

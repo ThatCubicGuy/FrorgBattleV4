@@ -9,8 +9,6 @@ namespace FrogBattleV4.Core.Modifiers.StatusEffects;
 public class StatusEffectInstance : IModifierProvider
 {
     private bool _justAdded = true;
-    private int _turns;
-    private int _stacks;
     public required StatusEffectId Id { get; init; }
     public required StatusEffect Definition { get; init; }
     public required EntityUid Applicant { get; init; }
@@ -21,16 +19,16 @@ public class StatusEffectInstance : IModifierProvider
 
     public int Turns
     {
-        get => _turns;
-        set => _turns = Definition.MaxDuration.HasValue
+        get;
+        set => field = Definition.MaxDuration.HasValue
             ? Math.Clamp(value, 0, Definition.MaxDuration.Value)
             : Math.Max(value, 0);
     }
 
     public int Stacks
     {
-        get => _stacks;
-        set => _stacks = Math.Clamp(value, 0, Definition.MaxStacks);
+        get;
+        set => field = Math.Clamp(value, 0, Definition.MaxStacks);
     }
 
     [Pure]

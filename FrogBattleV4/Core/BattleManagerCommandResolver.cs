@@ -94,7 +94,7 @@ public sealed partial class BattleManager
                 return;
             }
 
-            var definition = manager._statusEffectRegistry.Get(data.Effect);
+            var definition = manager._registryManager.GetStatusEffect(data.Effect);
 
             manager.Entities[target].AddStatusEffect(new StatusEffectInstance
             {
@@ -126,8 +126,9 @@ public sealed partial class BattleManager
             var effectsToRemove = manager.Entities[target].ActiveEffects
                 .Where(effect => data.Predicate.Evaluate(effect) &&
                                  !effect.Definition.Properties.HasFlag(StatusEffectFlags.Unremovable))
-                // Use ToList() to avoid CollectionChanged exceptions at runtime
-                .ToList();
+                .Take(data.AmountToRemove)
+                // Use ToArray() to avoid CollectionChanged exceptions at runtime
+                .ToArray();
 
             foreach (var instance in effectsToRemove)
             {
@@ -172,7 +173,7 @@ public sealed partial class BattleManager
             var (actor, target) = command.Relation;
             EnsureLiving(actor, target);
 
-            manager.Scheduler.EnqueueInstant(new InstantAction(target, command.Decision));
+            manager.Scheduler.EnqueueInstant(new InstantAction(target, command.Decision), command.Type);
 
             manager.OnActionEnqueued(new ActionEnqueuedEventArgs
             {

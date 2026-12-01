@@ -27,16 +27,20 @@ public abstract class CostComponent : IShardRequirement
     public bool IsFulfilled(LinkResolutionState state, BattleEnvironment env)
     {
         return Type == CostType.Soft || GetCost(state, env).All(cost =>
-            !(cost.TotalAmount > env.GetPoolValue(cost.Relation.Target, cost.TargetPool)));
+            cost.TotalAmount <= env.GetPoolValue(cost.Relation.Target, cost.TargetPool));
     }
 }
 
 public enum CostType
 {
     None,
-    // Does not require the resource to be above the threshold, consumes it anyway.
+    /// <summary>
+    /// Does not require the resource to be above the threshold, consumes it anyway.
+    /// </summary>
     Soft,
-    // Only requires the used resource to pass the threshold, does not consume it.
+    /// <summary>
+    /// Only requires the used resource to pass the threshold, does not consume it.
+    /// </summary>
     Check,
 }
 

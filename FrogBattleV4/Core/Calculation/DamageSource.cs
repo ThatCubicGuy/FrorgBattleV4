@@ -12,7 +12,7 @@ public readonly record struct DamageSource(string Identifier) : IExpandableEnum
 
     public static readonly DamageSource Link = new(nameof(Link).ToSnakeCase());
     public static readonly DamageSource FollowUp = new(nameof(FollowUp).ToSnakeCase());
-    public static readonly DamageSource SoulLink = new(nameof(SoulLink).ToSnakeCase());
+    public static readonly DamageSource CrossLink = new(nameof(CrossLink).ToSnakeCase());
     public static readonly DamageSource DamageOverTime = new(nameof(DamageOverTime).ToSnakeCase());
 
     #endregion

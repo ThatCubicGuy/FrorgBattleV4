@@ -14,7 +14,7 @@ public sealed class CommandBuilder
 
     /// <summary>
     /// Flushes every currently loaded command and accepts the visitor for each.
-    /// Any command added during flushing is not processed nor removed.
+    /// Any commands added during flushing are not processed, but stored for the next flush.
     /// </summary>
     /// <param name="visitor">Command visitor to accept.</param>
     public void Flush(ICommandVisitor visitor)

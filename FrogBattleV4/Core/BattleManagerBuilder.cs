@@ -14,24 +14,31 @@ public sealed partial class BattleManager
 {
     public static Builder GetBuilder()
     {
-        return new Builder(FighterRegistry.Global, ShardRegistry.Global, StatusEffectRegistry.Global);
+        return new Builder(
+            FighterRegistry.Global,
+            ShardRegistry.Global,
+            ConsumableRegistry.Global,
+            StatusEffectRegistry.Global);
     }
 
     public class Builder
     {
         private readonly Dictionary<EntityUid, EntityInstance> _fighters = [];
         private readonly List<TeamInstance> _teams = [];
-        private readonly FighterRegistry _fighterRegistry;
-        private readonly ShardRegistry _shardRegistry;
-        private readonly StatusEffectRegistry _statusEffectRegistry;
+        private readonly RegistryManager _registryManager;
 
         internal Builder(FighterRegistry fighterRegistry,
             ShardRegistry shardRegistry,
+            ConsumableRegistry consumableRegistry,
             StatusEffectRegistry statusEffectRegistry)
         {
-            _fighterRegistry = fighterRegistry;
-            _shardRegistry = shardRegistry;
-            _statusEffectRegistry = statusEffectRegistry;
+            _registryManager = new RegistryManager
+            {
+                Fighters = fighterRegistry,
+                Shards = shardRegistry,
+                Consumables = consumableRegistry,
+                StatusEffects = statusEffectRegistry,
+            };
         }
 
         /// <summary>
@@ -65,7 +72,7 @@ public sealed partial class BattleManager
                 throw new InvalidOperationException("Cannot add members when there are no teams.");
             }
 
-            var definition = _fighterRegistry.Get(member);
+            var definition = _registryManager.GetFighter(member);
             var team = _teams[^1];
             var instance = new EntityInstance(definition, team)
             {
@@ -113,16 +120,14 @@ public sealed partial class BattleManager
             var manager = new BattleManager(
                 _fighters.ToImmutableDictionary(),
                 _teams.ToImmutableDictionary(t => t.Uid),
-                _fighterRegistry,
-                _shardRegistry,
-                _statusEffectRegistry);
+                _registryManager);
 
             // Load reaction events
             var loader = new ReactionLoader(manager);
             foreach (var entity in _fighters.Values)
             {
                 loader.CurrentEntity = entity.Uid;
-                foreach (var reaction in _fighterRegistry.Get(entity.Owner).Reactions)
+                foreach (var reaction in _registryManager.GetFighter(entity.Owner).Reactions)
                 {
                     reaction.Accept(loader);
                 }

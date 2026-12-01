@@ -39,28 +39,31 @@ public static class DeferredRegistry
     /// </summary>
     /// <param name="ns">Namespace for every shard in the registry.</param>
     /// <returns>A deferred shard register.</returns>
-    public static Shards CreateShards(string ns) => new(ns);
+    internal static Shards CreateShards(string ns) => new(ns);
 
     /// <summary>
     /// Creates a new fighter registry factory.
     /// </summary>
     /// <param name="ns">Namespace for every fighter in the registry.</param>
     /// <returns>A deferred shard register.</returns>
-    public static Fighters CreateFighters(string ns) => new(ns);
+    internal static Fighters CreateFighters(string ns) => new(ns);
 
     /// <summary>
     /// Creates a new status effect registry factory.
     /// </summary>
     /// <param name="ns">Namespace for every status effect in the registry.</param>
     /// <returns>A deferred status effect register.</returns>
-    public static StatusEffects CreateStatusEffects(string ns) => new(ns);
+    internal static StatusEffects CreateStatusEffects(string ns) => new(ns);
 
-    public class Shards : Loader<ShardId, Shard>
+    /// <summary>
+    /// Creates a new consumable registry factory.
+    /// </summary>
+    /// <param name="ns">Namespace for every consumable in the registry.</param>
+    /// <returns>A deferred consumable register.</returns>
+    internal static Consumables CreateConsumables(string ns) => new(ns);
+
+    internal class Shards(string ns) : Loader<ShardId, Shard>(ns, "shards")
     {
-        internal Shards(string ns) : base(ns, "shards")
-        {
-        }
-
         protected override JsonTypeInfo<Shard> TypeInfo => AppSerializerContext.Default.Shard;
 
         public FrozenDictionary<ShardId, Shard> LoadAll()
@@ -69,12 +72,8 @@ public static class DeferredRegistry
         }
     }
 
-    public class Fighters : Loader<FighterId, Fighter>
+    internal class Fighters(string ns) : Loader<FighterId, Fighter>(ns, "fighters")
     {
-        internal Fighters(string ns) : base(ns, "fighters")
-        {
-        }
-
         protected override JsonTypeInfo<Fighter> TypeInfo => AppSerializerContext.Default.Fighter;
 
         public FrozenDictionary<FighterId, Fighter> LoadAll()
@@ -83,12 +82,8 @@ public static class DeferredRegistry
         }
     }
 
-    public class StatusEffects : Loader<StatusEffectId, StatusEffect>
+    internal class StatusEffects(string ns) : Loader<StatusEffectId, StatusEffect>(ns, "status_effects")
     {
-        internal StatusEffects(string ns) : base(ns, "status_effects")
-        {
-        }
-
         protected override JsonTypeInfo<StatusEffect> TypeInfo => AppSerializerContext.Default.StatusEffect;
 
         public FrozenDictionary<StatusEffectId, StatusEffect> LoadAll()
@@ -97,8 +92,18 @@ public static class DeferredRegistry
         }
     }
 
+    internal class Consumables(string ns) : Loader<ConsumableId, Consumable>(ns, "consumables")
+    {
+        protected override JsonTypeInfo<Consumable> TypeInfo => AppSerializerContext.Default.Consumable;
+
+        public FrozenDictionary<ConsumableId, Consumable> LoadAll()
+        {
+            return LoadAllFiles(SkipInvalidFiles).ToFrozenDictionary();
+        }
+    }
+
     // TODO (Nova): Loaders shouldn't directly create a new registry if they are namespaced
-    public abstract class Loader<TKey, TValue>(string ns, string baseDirectory)
+    internal abstract class Loader<TKey, TValue>(string ns, string baseDirectory)
         where TKey : struct, IResourceId
     {
         private readonly Dictionary<TKey, TValue> _items = new();

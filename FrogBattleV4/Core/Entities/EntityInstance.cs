@@ -39,8 +39,9 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
 
     public ImmutableDictionary<PoolName, Pool> Pools { get; } = BasePools(definition, team);
     public ImmutableDictionary<CounterName, Counter> Counters { get; } = BaseCounters(definition, team);
-    public ImmutableList<PassiveModifier> PassiveModifiers { get; } = BasePassives(definition, team);
+    public ImmutableDictionary<ConsumableId, ConsumableInstance> Consumables { get; } = GetConsumables(definition);
 
+    public ImmutableList<PassiveModifier> PassiveModifiers { get; } = GetPassiveModifiers(definition);
     public IReadOnlyCollection<StatusEffectInstance> ActiveEffects => _activeEffects.Values;
 
     public void TakeDamage(double damage, DamageFlags flags)
@@ -100,7 +101,6 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         }
     }
 
-    // TODO (Nova): don't like this way of implementing this functionality
     public void Tick(TurnMoment moment, BattleEnvironment env, CommandBuilder builder)
     {
         var markedForDeath = new List<StatusEffectId>();
@@ -114,6 +114,15 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         foreach (var effect in markedForDeath)
         {
             _activeEffects.Remove(effect);
+        }
+        
+        // Consumable cooldowns
+        if (moment is TurnMoment.End)
+        {
+            foreach (var consumable in Consumables.Values)
+            {
+                consumable.Cooldown -= 1;
+            }
         }
     }
 
@@ -197,7 +206,29 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         return result.ToImmutableDictionary();
     }
 
-    private static ImmutableList<PassiveModifier> BasePassives(Fighter definition, TeamInstance team)
+    /// <summary>
+    /// Creates a dictionary for consumable instances given a definition, for initialization purposes.
+    /// </summary>
+    /// <param name="definition">Definition to get the consumables from.</param>
+    /// <returns>An ImmutableDictionary containing fresh consumable instances.</returns>
+    private static ImmutableDictionary<ConsumableId, ConsumableInstance> GetConsumables(Fighter definition)
+    {
+        var result = new Dictionary<ConsumableId, ConsumableInstance>(definition.Consumables.Length);
+
+        foreach (var consumable in definition.Consumables)
+        {
+            result.Add(consumable, new ConsumableInstance(consumable));
+        }
+
+        return result.ToImmutableDictionary();
+    }
+
+    /// <summary>
+    /// Retrieves the list of passive modifiers from a given definition, for initialization purposes.
+    /// </summary>
+    /// <param name="definition">Definition to get the modifiers from.</param>
+    /// <returns>An ImmutableList of every passive modifier of this fighter, along with their base stats.</returns>
+    private static ImmutableList<PassiveModifier> GetPassiveModifiers(Fighter definition)
     {
         var result = new List<PassiveModifier>(definition.Stats.Count + definition.PassiveModifiers.Length);
 

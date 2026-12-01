@@ -4,13 +4,16 @@ using FrogBattleV4.Core.Modifiers;
 
 namespace FrogBattleV4.Core.Abilities.Components;
 
-public class AttackComponent : ShardComponent
+/// <summary>
+/// Generates damage commands against the given targets.
+/// </summary>
+public class AttackComponent : CommandComponent
 {
     public required AmountFormula Formula { get; init; }
     public required DamageMetadata Metadata { get; init; }
-    public AttackProperties Properties { get; init; } = AttackProperties.Default;
+    public AttackProperties Properties { get; init; }
 
-    public override void GenerateCommands(ShardResolutionScope scope, BattleEnvironment env, CommandBuilder builder)
+    public override void GenerateCommands(ResolutionScope scope, BattleEnvironment env, CommandBuilder builder)
     {
         var baseValue = Formula.Resolve(scope, env);
         var ctx = new RelationContext
@@ -62,7 +65,8 @@ public class AttackComponent : ShardComponent
 
     private double GetCritChance(BattleEnvironment env, in RelationContext ctx)
     {
-        return Properties.CanCrit
+        // Slightly backwards boolean to allow for zero-initialized default to be the desired default.
+        return !Properties.DoesNotCrit
             ? new DamageStatQuery
             {
                 Metadata = Metadata,
@@ -83,8 +87,5 @@ public class AttackComponent : ShardComponent
 /// Defines extra properties for the attack.
 /// </summary>
 /// <param name="Flags">Damage-related properties.</param>
-/// <param name="CanCrit">Whether this attack can crit.</param>
-public sealed record AttackProperties(DamageFlags Flags, bool CanCrit = true)
-{
-    public static readonly AttackProperties Default = new(DamageFlags.None);
-}
+/// <param name="DoesNotCrit">Whether this attack can crit or not.</param>
+public readonly record struct AttackProperties(DamageFlags Flags = DamageFlags.None, bool DoesNotCrit = false);

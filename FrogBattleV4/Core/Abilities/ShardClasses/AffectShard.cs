@@ -10,7 +10,7 @@ namespace FrogBattleV4.Core.Abilities.ShardClasses;
 /// </summary>
 public class AffectShard : Shard
 {
-    public required ImmutableArray<ShardComponent> Components { get; init; }
+    public required ImmutableArray<CommandComponent> Components { get; init; }
     public IAbilityTargeting Targeting { get; init; } = FilterTargeting.Identity;
     public ImmutableArray<IModifierRule> Modifiers { get; init; } = [];
     public override void Resolve(ref LinkResolutionState state, BattleEnvironment env, CommandBuilder builder,
@@ -27,7 +27,7 @@ public class AffectShard : Shard
         {
             foreach (var targeting in selections)
             {
-                commandComponent.GenerateCommands(new ShardResolutionScope(user, targeting), moddedEnv, builder);
+                commandComponent.GenerateCommands(new ResolutionScope(user, targeting), moddedEnv, builder);
             }
         }
     }

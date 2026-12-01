@@ -83,6 +83,13 @@ file class SetDecisionProvider : IDecisionProvider, IComparer<ShardId>
     private static readonly Random Rng = new();
     public Task<TurnDecision> GetSelectionAsync(PlayerDecisionRequest request, CancellationToken cancellationToken)
     {
+        return Task.FromResult<TurnDecision>(Rng.Next(2) == 0
+            ? GetShardLinkDecision(request)
+            : GetConsumableDecision(request));
+    }
+
+    private static ShardLinkDecision GetShardLinkDecision(PlayerDecisionRequest request)
+    {
         var shards = request.Environment
             .GetShards(request.User)
             .OrderBy(GetShardPriority)
@@ -92,7 +99,21 @@ file class SetDecisionProvider : IDecisionProvider, IComparer<ShardId>
             .ToArray();
         Logger.WriteLog($"Enemies of {request.User} = {string.Join(',', enemies)}");
         Randomize(shards);
-        return Task.FromResult(new TurnDecision([.. shards], enemies[enemies.Length / 2]));
+        return new ShardLinkDecision([.. shards], enemies[Rng.Next(enemies.Length)]);
+    }
+
+    private static ConsumableDecision GetConsumableDecision(PlayerDecisionRequest request)
+    {
+        var consumables = request.Environment
+            .GetConsumables(request.User)
+            .OrderBy(GetConsumablePriority)
+            .ToArray();
+        var allies = request.Environment
+            .GetNeighbors(request.User)
+            .ToArray();
+        Logger.WriteLog($"Enemies of {request.User} = {string.Join(',', allies)}");
+        Rng.Shuffle(consumables);
+        return new ConsumableDecision(consumables[Rng.Next(consumables.Length)], allies[Rng.Next(allies.Length)]);
     }
 
     private static int GetShardPriority(ShardId shard)
@@ -104,6 +125,11 @@ file class SetDecisionProvider : IDecisionProvider, IComparer<ShardId>
             AffectShard => 2,
             _ => -1,
         };
+    }
+
+    private static int GetConsumablePriority(ConsumableId consumable)
+    {
+        return 0;
     }
 
     private static void Randomize(ShardId[] shards)
@@ -129,7 +155,7 @@ file static class Extensions
     {
         return $"""
                 {kvp.Value.GetType().Name} "{kvp.Key}" - {kvp.Key}
-                Properties: {((kvp.Value as AffectShard)?.Components[0] as AttackComponent)?.Properties.CanCrit}
+                Properties: {((kvp.Value as AffectShard)?.Components[0] as AttackComponent)?.Properties.DoesNotCrit}
                 """;
     }
 

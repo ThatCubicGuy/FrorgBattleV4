@@ -13,7 +13,7 @@ public class FollowUpReactionFunction : CommandReactionFunction
         CommandBuilder builder)
     {
         var result = GetRelation(holder, env, args).Select(target =>
-            new TurnDecision(Shards, target.Target));
+            new ShardLinkDecision(Shards, target.Target));
 
         foreach (var decision in result)
         {

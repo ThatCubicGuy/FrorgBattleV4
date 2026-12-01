@@ -14,7 +14,7 @@ public class DamageOverTimeMutator : IMutatorComponent
         // Damage over time only happens at the start of the turn
         if (moment != TurnMoment.Start) return;
 
-        var damageAmount = Damage.Resolve(new ShardResolutionScope(effect.Applicant, new TargetingContext
+        var damageAmount = Damage.Resolve(new ResolutionScope(effect.Applicant, new TargetingContext
         {
             Target = effect.Holder,
             Rank = 0,
@@ -45,7 +45,7 @@ file class DoT : IMutatorComponent
     {
         if (moment == TurnMoment.Start)
         {
-            Attack.GenerateCommands(new ShardResolutionScope(effect.Applicant, new TargetingContext
+            Attack.GenerateCommands(new ResolutionScope(effect.Applicant, new TargetingContext
             {
                 Target = effect.Holder,
                 Rank = 0,

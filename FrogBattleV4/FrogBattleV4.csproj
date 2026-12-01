@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
         <Authors>dawn.of.a.nova</Authors>
         <Description>Turn based fighting game with a ton of versatility given by data-driven design.</Description>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     </PropertyGroup>
     <PropertyGroup>
         <ApplicationManifest>app.manifest</ApplicationManifest>

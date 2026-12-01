@@ -82,6 +82,12 @@ public record BattleEnvironment
         return _fighterRegistry.Get(_entities[entity].Owner).Shards;
     }
 
+    public IEnumerable<ConsumableId> GetConsumables(EntityUid entity)
+    {
+        EnsureExists(entity);
+        return _entities[entity].Consumables.Keys;
+    }
+
     /// <summary>
     /// Returns every member from the same team (on the same "field") as <paramref name="entity"/>.
     /// </summary>
