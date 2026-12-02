@@ -21,25 +21,21 @@ public sealed partial class BattleManager
             StatusEffectRegistry.Global);
     }
 
-    public class Builder
+    public class Builder(
+        FighterRegistry fighterRegistry,
+        ShardRegistry shardRegistry,
+        ConsumableRegistry consumableRegistry,
+        StatusEffectRegistry statusEffectRegistry)
     {
         private readonly Dictionary<EntityUid, EntityInstance> _fighters = [];
         private readonly List<TeamInstance> _teams = [];
-        private readonly RegistryManager _registryManager;
-
-        internal Builder(FighterRegistry fighterRegistry,
-            ShardRegistry shardRegistry,
-            ConsumableRegistry consumableRegistry,
-            StatusEffectRegistry statusEffectRegistry)
+        private readonly RegistryManager _registryManager = new()
         {
-            _registryManager = new RegistryManager
-            {
-                Fighters = fighterRegistry,
-                Shards = shardRegistry,
-                Consumables = consumableRegistry,
-                StatusEffects = statusEffectRegistry,
-            };
-        }
+            Fighters = fighterRegistry,
+            Shards = shardRegistry,
+            Consumables = consumableRegistry,
+            StatusEffects = statusEffectRegistry,
+        };
 
         /// <summary>
         /// Adds a new team to the builder with the given selection provider.
