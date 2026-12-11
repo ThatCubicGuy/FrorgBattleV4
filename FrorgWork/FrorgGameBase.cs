@@ -1,5 +1,4 @@
 #nullable disable
-using FrorgWork.UI.Resources;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -8,10 +7,12 @@ namespace FrorgWork;
 /// <summary>
 /// Base class for most games in the Frorgchise.
 /// </summary>
-public class FrorgGame : Game
+public class FrorgGameBase : Game
 {
-    protected GraphicsDeviceManager Graphics { get; }
+    private readonly GraphicsDeviceManager _graphicsDeviceManager;
+
     protected SpriteBatch SpriteBatch { get; private set; }
+    protected GameScene CurrentScene { get; set; }
 
     /// <summary>
     /// Creates the game instance.
@@ -20,27 +21,39 @@ public class FrorgGame : Game
     /// <param name="width">The initial width, in pixels, of the game window.</param>
     /// <param name="height">The initial height, in pixels, of the game window.</param>
     /// <param name="fullScreen">Indicates if the game should start in fullscreen mode.</param>
-    public FrorgGame(string title, int width, int height, bool fullScreen)
+    public FrorgGameBase(string title, int width, int height, bool fullScreen)
     {
-        Graphics = new GraphicsDeviceManager(this);
-        Graphics.PreferredBackBufferWidth = width;
-        Graphics.PreferredBackBufferHeight = height;
-        Graphics.IsFullScreen = fullScreen;
+        _graphicsDeviceManager = new GraphicsDeviceManager(this);
+        _graphicsDeviceManager.PreferredBackBufferWidth = width;
+        _graphicsDeviceManager.PreferredBackBufferHeight = height;
+        _graphicsDeviceManager.IsFullScreen = fullScreen;
+        _graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
         Window.Title = title;
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
 
-    public Textures Textures { get; protected set; }
-    public Sounds Sounds { get; protected set; }
-
     protected override void Initialize()
     {
         base.Initialize();
+    }
 
-        // Placed after base.Initialize() because we
-        // need GraphicsDevice to be initialized
+    protected override void LoadContent()
+    {
         SpriteBatch = new SpriteBatch(GraphicsDevice);
+
+        base.LoadContent();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            SpriteBatch.Dispose();
+            _graphicsDeviceManager.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 }

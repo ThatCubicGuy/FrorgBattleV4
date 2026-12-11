@@ -5,37 +5,30 @@ using System.Linq;
 using FrogBattleV4.Core.Abilities.Reactions;
 using FrogBattleV4.Core.Combat;
 using FrogBattleV4.Core.Entities;
-using FrogBattleV4.Core.Registries;
 using FrogBattleV4.Core.Decisions;
+using FrogBattleV4.Core.Registries;
 
 namespace FrogBattleV4.Core;
 
 public sealed partial class BattleManager
 {
+    /// <summary>
+    /// Creates a new builder for setting up a BattleManager.
+    /// </summary>
+    /// <returns>A new <see cref="BattleManager.Builder"/> instance.</returns>
     public static Builder GetBuilder()
     {
-        return new Builder(
-            FighterRegistry.Global,
-            ShardRegistry.Global,
-            ConsumableRegistry.Global,
-            StatusEffectRegistry.Global);
+        return new Builder();
     }
 
-    public class Builder(
-        FighterRegistry fighterRegistry,
-        ShardRegistry shardRegistry,
-        ConsumableRegistry consumableRegistry,
-        StatusEffectRegistry statusEffectRegistry)
+    /// <summary>
+    /// Builder for constructing a new battle manager.
+    /// </summary>
+    /// <seealso cref="BattleManager"/>
+    public class Builder()
     {
         private readonly Dictionary<EntityUid, EntityInstance> _fighters = [];
         private readonly List<TeamInstance> _teams = [];
-        private readonly RegistryManager _registryManager = new()
-        {
-            Fighters = fighterRegistry,
-            Shards = shardRegistry,
-            Consumables = consumableRegistry,
-            StatusEffects = statusEffectRegistry,
-        };
 
         /// <summary>
         /// Adds a new team to the builder with the given selection provider.
@@ -68,7 +61,7 @@ public sealed partial class BattleManager
                 throw new InvalidOperationException("Cannot add members when there are no teams.");
             }
 
-            var definition = _registryManager.GetFighter(member);
+            var definition = BuiltInRegistries.FighterRegistry[member];
             var team = _teams[^1];
             var instance = new EntityInstance(definition, team)
             {
@@ -115,15 +108,14 @@ public sealed partial class BattleManager
 
             var manager = new BattleManager(
                 _fighters.ToImmutableDictionary(),
-                _teams.ToImmutableDictionary(t => t.Uid),
-                _registryManager);
+                _teams.ToImmutableDictionary(t => t.Uid));
 
             // Load reaction events
             var loader = new ReactionLoader(manager);
             foreach (var entity in _fighters.Values)
             {
                 loader.CurrentEntity = entity.Uid;
-                foreach (var reaction in _registryManager.GetFighter(entity.Owner).Reactions)
+                foreach (var reaction in BuiltInRegistries.FighterRegistry[entity.Owner].Reactions)
                 {
                     reaction.Accept(loader);
                 }

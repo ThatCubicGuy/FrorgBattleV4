@@ -3,6 +3,7 @@ using System.Linq;
 using FrogBattleV4.Core.Combat;
 using FrogBattleV4.Core.Combat.Commands;
 using FrogBattleV4.Core.Modifiers.StatusEffects;
+using FrogBattleV4.Core.Registries;
 
 namespace FrogBattleV4.Core;
 
@@ -94,7 +95,7 @@ public sealed partial class BattleManager
                 return;
             }
 
-            var definition = manager._registryManager.GetStatusEffect(data.Effect);
+            var definition = BuiltInRegistries.StatusEffectRegistry[data.Effect];
 
             manager.Entities[target].AddStatusEffect(new StatusEffectInstance
             {

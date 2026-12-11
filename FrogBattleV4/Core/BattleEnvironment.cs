@@ -8,7 +8,6 @@ using FrogBattleV4.Core.Combat;
 using FrogBattleV4.Core.Modifiers;
 using FrogBattleV4.Core.Entities;
 using FrogBattleV4.Core.Modifiers.StatusEffects;
-using FrogBattleV4.Core.Registries;
 
 namespace FrogBattleV4.Core;
 
@@ -16,21 +15,15 @@ public record BattleEnvironment
 {
     private readonly ImmutableDictionary<EntityUid, EntityInstance> _entities;
     private readonly ImmutableDictionary<TeamUid, TeamInstance> _teams;
-    private readonly Registry<FighterId, Fighter> _fighterRegistry;
-    private readonly Registry<ShardId, Shard> _shardRegistry;
     private readonly ImmutableList<IModifierProvider> _arenaModifiers;
 
-    public BattleEnvironment(
+    internal BattleEnvironment(
         ImmutableDictionary<EntityUid, EntityInstance> entities,
         ImmutableDictionary<TeamUid, TeamInstance> teams,
-        Registry<FighterId, Fighter> fighterRegistry,
-        Registry<ShardId, Shard> shardRegistry,
         ImmutableList<IModifierProvider> arenaModifiers)
     {
         _entities = entities;
         _teams = teams;
-        _fighterRegistry = fighterRegistry;
-        _shardRegistry = shardRegistry;
         _arenaModifiers = arenaModifiers;
     }
 
@@ -79,7 +72,7 @@ public record BattleEnvironment
     public IEnumerable<ShardId> GetShards(EntityUid entity)
     {
         EnsureExists(entity);
-        return _fighterRegistry.Get(_entities[entity].Owner).Shards;
+        return _entities[entity].Shards;
     }
 
     public IEnumerable<ConsumableId> GetConsumables(EntityUid entity)

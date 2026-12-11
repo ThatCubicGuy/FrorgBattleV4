@@ -16,22 +16,22 @@ internal class ResourceIdConverter<TResourceId> : JsonConverter<TResourceId> whe
 
         var value = reader.GetString()!.Normalize().ToLowerInvariant();
 
-        var id = value.Contains(':')
-            ? new ResourceId
-            {
-                Namespace = value.Split(':')[0],
-                Path = value.Split(':')[1],
-            }
-            // If the identifier has no namespace, assume default.
-            : new ResourceId
-            {
-                Namespace = "frorgbattle",
-                Path = value,
-            };
+        var strings = value.Split(':');
 
         return new TResourceId
         {
-            Value = id,
+            Value = strings.Length switch
+            {
+                2 => new Identifier
+                {
+                    Namespace = strings[0],
+                    Path = strings[1],
+                },
+                // If the identifier has no namespace, assume default.
+                1 => new Identifier(strings[0]),
+                _ => throw new FormatException(
+                    "Resource id must contain at most one colon."),
+            },
         };
     }
 
@@ -43,5 +43,5 @@ internal class ResourceIdConverter<TResourceId> : JsonConverter<TResourceId> whe
 
 public interface IResourceId
 {
-    ResourceId Value { get; init; }
+    Identifier Value { get; init; }
 }

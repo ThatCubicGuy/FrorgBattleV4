@@ -95,28 +95,20 @@ public readonly struct InputState
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="action"/> is out of the range of enum <see cref="InputAction"/>.
     /// </exception>
-    private static InputActions AsBit(InputAction action) => action switch
-    {
-        InputAction.Confirm => InputActions.Confirm,
-        InputAction.Cancel => InputActions.Cancel,
-        InputAction.Up => InputActions.Up,
-        InputAction.Down => InputActions.Down,
-        InputAction.Left => InputActions.Left,
-        InputAction.Right => InputActions.Right,
-        InputAction.Pause => InputActions.Pause,
-        _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown InputAction: " + action),
-    };
+    private static InputActions AsBit(InputAction action) => Enum.IsDefined(action)
+        ? (InputActions)(1 << (int)action)
+        : throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown InputAction: " + action);
 
     [Flags]
     private enum InputActions
     {
         None = 0,
-        Confirm = 1 << 0,
-        Cancel = 1 << 1,
-        Up = 1 << 2,
-        Down = 1 << 3,
-        Left = 1 << 4,
-        Right = 1 << 5,
-        Pause = 1 << 6,
+        Confirm = 1 << InputAction.Confirm,
+        Cancel = 1 << InputAction.Cancel,
+        Up = 1 << InputAction.Up,
+        Down = 1 << InputAction.Down,
+        Left = 1 << InputAction.Left,
+        Right = 1 << InputAction.Right,
+        Pause = 1 << InputAction.Pause,
     }
 }

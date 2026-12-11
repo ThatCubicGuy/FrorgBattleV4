@@ -16,12 +16,10 @@ public sealed partial class BattleManager
 {
     private readonly SeededBattleRng _rng;
     private readonly CommandResolver _commandResolver;
-    private readonly RegistryManager _registryManager;
     private CommandBuilder _commandBuilder;
 
     private BattleManager(ImmutableDictionary<EntityUid, EntityInstance> entities,
-        ImmutableDictionary<TeamUid, TeamInstance> teams,
-        RegistryManager registryManager)
+        ImmutableDictionary<TeamUid, TeamInstance> teams)
     {
         CreationTime = DateTime.UtcNow.Ticks;
         _rng = new SeededBattleRng(CreationTime.GetHashCode());
@@ -30,7 +28,6 @@ public sealed partial class BattleManager
 
         Entities = entities;
         Teams = teams;
-        _registryManager = registryManager;
     }
 
     public ImmutableDictionary<EntityUid, EntityInstance> Entities { get; private set; }
@@ -116,7 +113,7 @@ public sealed partial class BattleManager
     /// <returns>A new <see cref="BattleEnvironment"/> instance.</returns>
     public BattleEnvironment GetEnvironment()
     {
-        return new BattleEnvironment(Entities, Teams, _registryManager.Fighters, _registryManager.Shards, [/*TODO*/]);
+        return new BattleEnvironment(Entities, Teams, [/*TODO*/]);
     }
 
     private ScheduledTurn GetScheduledAction(EntityUid entity)
@@ -152,7 +149,8 @@ public sealed partial class BattleManager
         // You can submit a shard link that contains unusable shards,
         // but if said shards don't become usable by the time
         // they need to be executed, the shard link stops.
-        foreach (var shard in decision.Link.Select(_registryManager.GetShard).TakeWhile(s => s.IsUsable(state, env)))
+        foreach (var shard in decision.Link.Select(shard => BuiltInRegistries.ShardRegistry[shard])
+                     .TakeWhile(s => s.IsUsable(state, env)))
         {
             shard.Resolve(ref state, env, _commandBuilder, _rng);
             state = state with
@@ -164,7 +162,7 @@ public sealed partial class BattleManager
 
     private bool ExecuteConsumable(ConsumableDecision decision, IAction action, BattleEnvironment env)
     {
-        var consumable = _registryManager.GetConsumable(decision.Consumable);
+        var consumable = BuiltInRegistries.ConsumableRegistry[decision.Consumable];
         var instance = Entities[action.Actor].Consumables[decision.Consumable];
 
         if (instance.Cooldown != 0 || instance.UseCount >= consumable.MaxUses) return false;
