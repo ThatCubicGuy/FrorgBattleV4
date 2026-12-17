@@ -159,7 +159,7 @@ public sealed partial class BattleManager
             var (actor, target) = command.Relation;
             EnsureLiving(actor, target);
 
-            manager.Scheduler.AdvanceEntity(target, command.AdvancePercent);
+            manager._scheduler.AdvanceEntity(target, command.AdvancePercent);
 
             manager.OnTurnAdvanced(new TurnAdvancedEventArgs
             {
@@ -174,7 +174,7 @@ public sealed partial class BattleManager
             var (actor, target) = command.Relation;
             EnsureLiving(actor, target);
 
-            manager.Scheduler.EnqueueInstant(new InstantAction(target, command.Decision), command.Type);
+            manager._scheduler.EnqueueInstant(new InstantAction(target, command.Decision), command.Type);
 
             manager.OnActionEnqueued(new ActionEnqueuedEventArgs
             {

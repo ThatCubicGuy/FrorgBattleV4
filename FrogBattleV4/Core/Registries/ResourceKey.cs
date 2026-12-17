@@ -3,12 +3,44 @@ namespace FrogBattleV4.Core.Registries;
 /// <summary>
 /// Describes a resource by its identifier and the registry it belongs to.
 /// </summary>
-/// <param name="Registry">Resource key for the registry that this key belongs to.</param>
-/// <param name="Id">Namespaced identifier for this key.</param>
+/// <param name="Registry">Identifier of the registry that this key belongs to.</param>
+/// <param name="Entry">Namespaced identifier for this key.</param>
 /// <typeparam name="T">Type of the item that this key references.</typeparam>
-public record ResourceKey<T>(Identifier Registry, Identifier Id)
+public record ResourceKey<T>(Identifier Registry, Identifier Entry) where T : notnull
 {
-    public ResourceKey<Registry<T>> GetRegistryKey() => new(RootRegistry.Key.Id, Registry);
-    public bool IsFor(ResourceKey<Registry<T>> registryKey) => Registry == registryKey.Id;
-    public override string ToString() => $"{Registry.Path}.{Id.Namespace}.{Id.Path}";
+    /// <summary>
+    /// Gets the root ResourceKey associated with the registry containing this entry.
+    /// </summary>
+    /// <returns>A new ResourceKey representing the containing registry.</returns>
+    public ResourceKey<Registry<T>> GetRegistryKey() => new(Registry: RootRegistry.Key.Entry, Entry: Registry);
+
+    /// <summary>
+    /// Determines this resource key references an item in the registry with the provided resource key.
+    /// </summary>
+    /// <param name="registryKey">Key for the registry to check belonging to.</param>
+    /// <returns>True if this key belongs to the specified registry, false otherwise.</returns>
+    public bool IsFor(ResourceKey<Registry<T>> registryKey) => Registry == registryKey.Entry;
+
+    /// <summary>
+    /// Converts this instance of <see cref="ResourceKey&lt;T&gt;"/> to string
+    /// using a "registry.namespace.path" format.
+    /// </summary>
+    /// <returns>A string representation of this ResourceKey.</returns>
+    public override string ToString() => $"{Registry.Namespace}:{Registry.Path}/{Entry.Namespace}:{Entry.Path}";
+}
+
+/// <summary>
+/// Provides static methods for simplified creation of resource keys.
+/// </summary>
+public static class ResourceKey
+{
+    /// <summary>
+    /// Creates a new <see cref="ResourceKey&lt;T&gt;"/> instance from a registry key and a provided identifier.
+    /// </summary>
+    /// <param name="registryKey">Resource key of the registry that this entry belongs to.</param>
+    /// <param name="id">Identifier for this entry.</param>
+    public static ResourceKey<T> Create<T>(ResourceKey<Registry<T>> registryKey, Identifier id) where T : notnull
+    {
+        return new ResourceKey<T>(registryKey.Entry, id);
+    }
 }

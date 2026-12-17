@@ -29,8 +29,7 @@ public class TeamInstance : UniquelyIdentifiable<TeamUid>
 
     public void AddMember(EntityUid entity, EntityUid? nextTo = null)
     {
-        if (_members.Contains(entity))
-            throw new InvalidOperationException("Cannot add an already added member.");
+        EnsureNotPresent(entity);
 
         if (nextTo.HasValue)
         {
@@ -42,12 +41,19 @@ public class TeamInstance : UniquelyIdentifiable<TeamUid>
         else _members.Add(entity);
     }
 
+    public void AddOffFieldMember(EntityUid entity)
+    {
+        EnsureNotPresent(entity);
+
+        _offFieldMembers.Add(entity);
+    }
+
     public void RemoveMember(EntityUid entity)
     {
-        if (!_members.Contains(entity))
-            throw new InvalidOperationException("Cannot remove a nonexistent member.");
+        EnsurePresent(entity);
 
         _members.Remove(entity);
+        _offFieldMembers.Remove(entity);
     }
 
     /// <summary>
@@ -65,6 +71,29 @@ public class TeamInstance : UniquelyIdentifiable<TeamUid>
     /// <returns>A collection of key-value pairs corresponding to the common counters of this team.</returns>
     internal IEnumerable<KeyValuePair<CounterName, Counter>> GetCommonCounters()
     {
+        // Suppress warning CA1822: Member 'GetCommonCounters' does not access instance data and can be marked as static
+        _ = this;
         yield break;
+    }
+
+    private bool IsPresent(EntityUid entity)
+    {
+        return _members.Contains(entity) || _offFieldMembers.Contains(entity);
+    }
+
+    private void EnsurePresent(EntityUid entity)
+    {
+        if (!IsPresent(entity))
+        {
+            throw new InvalidOperationException($"Member {entity} is not present in team {Uid}.");
+        }
+    }
+
+    private void EnsureNotPresent(EntityUid entity)
+    {
+        if (IsPresent(entity))
+        {
+            throw new InvalidOperationException($"Member {entity} is already present in team {Uid}.");
+        }
     }
 }

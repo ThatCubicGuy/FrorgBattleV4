@@ -12,9 +12,13 @@ using FrogBattleV4.Core.Registries;
 
 namespace FrogBattleV4.Core;
 
+/// <summary>
+/// Manages a battle between two or more teams until at most one team has members left alive.
+/// </summary>
 public sealed partial class BattleManager
 {
     private readonly SeededBattleRng _rng;
+    private readonly TurnScheduler _scheduler;
     private readonly CommandResolver _commandResolver;
     private CommandBuilder _commandBuilder;
 
@@ -23,6 +27,7 @@ public sealed partial class BattleManager
     {
         CreationTime = DateTime.UtcNow.Ticks;
         _rng = new SeededBattleRng(CreationTime.GetHashCode());
+        _scheduler = new TurnScheduler();
         _commandResolver = new CommandResolver(this);
         _commandBuilder = new CommandBuilder();
 
@@ -34,22 +39,21 @@ public sealed partial class BattleManager
     public ImmutableDictionary<TeamUid, TeamInstance> Teams { get; private set; }
 
     public long CreationTime { get; }
-    private TurnScheduler Scheduler { get; } = new();
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         // TODO (Nova): incomplete
         foreach (var turn in GetScheduledActions(Entities.Keys))
         {
-            Scheduler.Schedule(turn);
+            _scheduler.Schedule(turn);
         }
 
         OnBattleStarted();
         IAction? previous = null;
-        while (!cancellationToken.IsCancellationRequested && Scheduler.MoveNext())
+        while (!cancellationToken.IsCancellationRequested && _scheduler.MoveNext())
         {
             var env = GetEnvironment();
-            var action = Scheduler.Current;
+            var action = _scheduler.Current;
             _commandBuilder = new CommandBuilder();
 
             // TODO (Nova): Status effect ticks should only happen on *scheduled* turns, not instant actions
@@ -89,21 +93,17 @@ public sealed partial class BattleManager
             _commandBuilder.Flush(_commandResolver);
             // Flush potential reaction commands from resolution
             _commandBuilder.FlushClean(_commandResolver);
+            // TODO: Rework these ^
 
             // Reschedule actions
-            Scheduler.Schedule(new ScheduledTurn(action.Actor, 10000 / new StatQuery
+            _scheduler.Schedule(new ScheduledTurn(action.Actor, 10000 / new StatQuery
             {
                 Subject = action.Actor,
                 Stat = StatName.Spd,
             }.Calculate(env), Teams[Entities[action.Actor].Team].Provider));
         }
 
-        if (cancellationToken.IsCancellationRequested)
-        {
-            // Maybe some other potential logic for cancellation
-            return;
-        }
-
+        cancellationToken.ThrowIfCancellationRequested();
         OnBattleEnded();
     }
 

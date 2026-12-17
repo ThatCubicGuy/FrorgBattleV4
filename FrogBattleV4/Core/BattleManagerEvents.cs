@@ -61,13 +61,13 @@ public sealed partial class BattleManager
     private void OnEntityDowned(EntityDownedEventArgs e)
     {
         // Remove the actions of whatever entity was downed
-        Scheduler.RemoveActionsOf(e.Target);
+        _scheduler.RemoveActionsOf(e.Target);
 
         // Check if the team still has members
         if (Teams[Entities[e.Target].Team].GetOnFieldMembers().All(entity => Entities[entity].Downed))
         {
             // For now there's only 2 teams so we interrupt once one loses all members
-            Scheduler.Interrupt();
+            _scheduler.Interrupt();
         }
 
         EntityDowned?.Invoke(this, e);
@@ -76,7 +76,7 @@ public sealed partial class BattleManager
     private void OnEntityRevived(EntityRevivedEventArgs e)
     {
         // Reschedule the revived entity's actions
-        Scheduler.Schedule(GetScheduledAction(e.Target));
+        _scheduler.Schedule(GetScheduledAction(e.Target));
         EntityRevived?.Invoke(this, e);
     }
 

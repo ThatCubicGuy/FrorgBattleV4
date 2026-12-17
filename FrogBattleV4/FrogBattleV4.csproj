@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
         <Authors>dawn.of.a.nova</Authors>
         <Description>Turn based fighting game with a ton of versatility given by data-driven design.</Description>
-        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <TargetFrameworks>net11.0</TargetFrameworks>
     </PropertyGroup>
     <PropertyGroup>
         <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -15,6 +15,12 @@
     </PropertyGroup>
     <PropertyGroup>
 	<AnalysisMode>Minimum</AnalysisMode>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <WarningsAsErrors>NU1605</WarningsAsErrors>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <DocumentationFile>bin\Release\FrogBattleV4.xml</DocumentationFile>
     </PropertyGroup>
     <ItemGroup>
         <None Remove="Icon.ico"/>
@@ -34,5 +40,8 @@
     </ItemGroup>
     <ItemGroup>
       <ProjectReference Include="..\FrorgWork\FrorgWork.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+      <Folder Include="PROTOTYPES\examples\consumables\" />
     </ItemGroup>
 </Project>

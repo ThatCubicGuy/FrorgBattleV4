@@ -1,4 +1,3 @@
-#nullable disable
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -23,20 +22,19 @@ public class FrorgGameBase : Game
     /// <param name="fullScreen">Indicates if the game should start in fullscreen mode.</param>
     public FrorgGameBase(string title, int width, int height, bool fullScreen)
     {
-        _graphicsDeviceManager = new GraphicsDeviceManager(this);
-        _graphicsDeviceManager.PreferredBackBufferWidth = width;
-        _graphicsDeviceManager.PreferredBackBufferHeight = height;
-        _graphicsDeviceManager.IsFullScreen = fullScreen;
-        _graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
-        Window.Title = title;
+        _graphicsDeviceManager = new GraphicsDeviceManager(this)
+        {
+            PreferredBackBufferWidth = width,
+            PreferredBackBufferHeight = height,
+            GraphicsProfile = GraphicsProfile.HiDef,
+            IsFullScreen = fullScreen,
+            SupportedOrientations = DisplayOrientation.Default,
+            HardwareModeSwitch = true,
+        };
 
+        Window.Title = title;
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-    }
-
-    protected override void Initialize()
-    {
-        base.Initialize();
     }
 
     protected override void LoadContent()
@@ -50,7 +48,7 @@ public class FrorgGameBase : Game
     {
         if (disposing)
         {
-            SpriteBatch.Dispose();
+            SpriteBatch?.Dispose();
             _graphicsDeviceManager.Dispose();
         }
 

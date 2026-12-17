@@ -10,7 +10,7 @@ public class Fighter
 {
     public required ImmutableDictionary<StatName, double> Stats { get; init; }
     public required ImmutableArray<ShardId> Shards { get; init; }
-    public required ImmutableArray<ConsumableId> Consumables { get; init; }
+    public ImmutableArray<ConsumableId> Consumables { get; init; } = [];
     public ImmutableArray<PassiveModifier> PassiveModifiers { get; init; } = [];
     public ImmutableArray<IReaction> Reactions { get; init; } = [];
     public ImmutableDictionary<PoolName, Pool> Pools { get; init; } = [];

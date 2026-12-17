@@ -2,7 +2,7 @@
   "type": "affect",
   "components": [
     {
-      "type": "effect",
+      "type": "debuff",
       "chance": {
         "type": "fixed",
         "chance": 1

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -5,19 +6,22 @@ using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
-namespace FrogBattleV4.Core;
+namespace FrorgWork.Files;
 
+/// <summary>
+/// Provides localization through a JSON dictionary loaded from a file and supports formatting.
+/// </summary>
 public static class Localization
 {
     private static Dictionary<string, string>? _translationFile;
 
     /// <summary>
-    /// Loads a JSON list of key-value pairs representing the translation dictionary for use in game.
+    /// Loads a JSON list of key-value pairs representing the translation map for use in game.
     /// </summary>
     /// <param name="filePath">The path to a file containing a JSON dictionary.</param>
-    /// <remarks>All exceptions pertaining to <see cref="File.ReadAllText(string)"/>
-    /// and <see cref="JsonSerializer.Deserialize{TValue}(string, JsonSerializerOptions?)"/>
-    /// apply here as well.</remarks>
+    /// <remarks>All exceptions pertaining to <see cref="File.ReadAllText(string)"/> and
+    /// <see cref="JsonSerializer.Deserialize&lt;TValue&gt;(string, JsonSerializerOptions?)"/>
+    /// apply to this method as well.</remarks>
     public static void LoadTranslationFile(string filePath)
     {
         var jsonText = File.ReadAllText(filePath);
@@ -33,9 +37,9 @@ public static class Localization
     [Pure]
     public static string GetTranslation(string key)
     {
-        return _translationFile is null
-            ? throw new InvalidOperationException("Translation file not loaded.")
-            : _translationFile.GetValueOrDefault(key, key);
+        return _translationFile is not null
+            ? _translationFile.GetValueOrDefault(key, key)
+            : throw new InvalidOperationException("Translation file not loaded.");
     }
 
     /// <summary>
@@ -46,7 +50,7 @@ public static class Localization
     /// <returns>Formatted translation.</returns>
     /// <exception cref="InvalidOperationException">No translation file loaded.</exception>
     [Pure]
-    public static string GetTranslationFormatted(string formatKey, params object[] args)
+    public static string GetTranslationFormatted(string formatKey, params ReadOnlySpan<object> args)
     {
         return string.Format(CultureInfo.CurrentCulture, GetTranslation(formatKey), args);
     }

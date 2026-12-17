@@ -13,9 +13,14 @@ namespace FrogBattleV4.JsonDeserialization;
 [JsonSerializable(typeof(Core.Modifiers.StatusEffects.StatusEffect))]
 internal partial class AppSerializerContext : JsonSerializerContext
 {
-    public static readonly JsonSerializerOptions AsOptions = new()
+    public static readonly JsonSerializerOptions AsOptions;
+
+    // Separately declare static constructor to avoid issues with initialization order.
+    static AppSerializerContext()
     {
-        // ReSharper disable once StaticMemberInitializerReferesToMemberBelow
-        TypeInfoResolver = Default,
-    };
+        AsOptions = new JsonSerializerOptions
+        {
+            TypeInfoResolver = Default,
+        };
+    }
 }

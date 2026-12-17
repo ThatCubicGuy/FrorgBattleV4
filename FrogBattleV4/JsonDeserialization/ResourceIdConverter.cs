@@ -22,13 +22,9 @@ internal class ResourceIdConverter<TResourceId> : JsonConverter<TResourceId> whe
         {
             Value = strings.Length switch
             {
-                2 => new Identifier
-                {
-                    Namespace = strings[0],
-                    Path = strings[1],
-                },
+                2 => new Identifier(strings[0], strings[1]),
                 // If the identifier has no namespace, assume default.
-                1 => new Identifier(strings[0]),
+                1 => new Identifier(FrorgBattle.DefaultNamespace, strings[0]),
                 _ => throw new FormatException(
                     "Resource id must contain at most one colon."),
             },

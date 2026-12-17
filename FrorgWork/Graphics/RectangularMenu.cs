@@ -9,7 +9,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace FrorgWork.Graphics;
 
 /// <summary>
-/// A selectable menu containing cells of identical size.
+/// A selectable menu containing cells of identical size, arranged in a rectangular grid.
 /// </summary>
 public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, IEnumerable<TItems> items)
     : DrawableGameComponent(game)
@@ -17,7 +17,7 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     private readonly ImmutableArray<TItems> _items = [.. items];
     private readonly List<TItems> _selectedItems = [];
     private readonly TaskCompletionSource<ImmutableArray<TItems>> _allSelectionsTcs = new();
-    private TaskCompletionSource<TItems> _nextSelection = new();
+    private TaskCompletionSource<TItems> _nextSelectionTcs = new();
 
     private SpriteBatch _spriteBatch;
     private Texture2D _cursorTexture;
@@ -42,7 +42,7 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     public int Rows { get; } = rows;
     public int Columns { get; } = columns;
 
-    public Task<TItems> WaitNextSelection() => _nextSelection.Task;
+    public Task<TItems> WaitNextSelection() => _nextSelectionTcs.Task;
     public Task<ImmutableArray<TItems>> WaitAllSelections() => _allSelectionsTcs.Task;
 
     public void HandleInput(InputAction inputAction)
@@ -82,11 +82,16 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
         }
     }
 
+    public void MoveTo(Point location)
+    {
+        _location = location;
+    }
+
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _cellTexture = game.Content.Load<Texture2D>("textures/gui/Cell");
-        _cursorTexture = game.Content.Load<Texture2D>("textures/gui/Cursor");
+        _cellTexture = Game.Content.Load<Texture2D>("textures/gui/Cell");
+        _cursorTexture = Game.Content.Load<Texture2D>("textures/gui/Cursor");
 
         base.LoadContent();
     }
@@ -94,12 +99,24 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
+
+        foreach (var action in Enum.GetValues<InputAction>())
+        {
+            if (GameInput.GetState()[action] == InputStatus.Pressed)
+            {
+                HandleInput(action);
+            }
+        }
     }
 
     public override void Draw(GameTime gameTime)
     {
+        _spriteBatch.Begin();
+
         for (var i = 0; i < _items.Length; i++)
         {
+            // Compute the position of the sprite based on the current index
+            // MenuLocation + (TextureSize * (Column, Row))
             var position = (_location + _cellTexture.Bounds.Size * TableCoords(i)).ToVector2();
             _spriteBatch.Draw(i == CurrentIndex
                     ? _cursorTexture
@@ -108,7 +125,7 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
                 _cellTexture.Bounds,
                 Color.White,
                 0.0f,
-                Vector2.Zero,
+                _cellTexture.Bounds.Size.ToVector2() / 2.0f,
                 Vector2.One,
                 SpriteEffects.None,
                 0.0f);
@@ -117,15 +134,27 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
                 _items[i]
                     .ToString(),
                 position,
-                Color.White,
+                Color.Black,
                 0.0f,
-                Vector2.Zero,
+                _cellTexture.Bounds.Size.ToVector2() / 2.0f,
                 Vector2.One,
                 SpriteEffects.None,
                 0.0f);
         }
 
+        _spriteBatch.End();
+
         base.Draw(gameTime);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _spriteBatch.Dispose();
+        }
+
+        base.Dispose(disposing);
     }
 
     private Point TableCoords(int index) => new(index % Columns, index / Columns);
@@ -134,8 +163,8 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     {
         var item = _items[CurrentIndex];
         _selectedItems.Add(item);
-        _nextSelection.SetResult(item);
-        _nextSelection = new TaskCompletionSource<TItems>();
+        _nextSelectionTcs.SetResult(item);
+        _nextSelectionTcs = new TaskCompletionSource<TItems>();
     }
 
     private void OnSelectionFinished()

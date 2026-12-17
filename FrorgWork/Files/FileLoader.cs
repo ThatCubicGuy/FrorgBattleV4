@@ -19,6 +19,7 @@ public static class FileLoader
     /// <param name="typeInfo">JSON type info of the type to deserialize to.</param>
     /// <typeparam name="TValue">Object type to deserialize to.</typeparam>
     /// <returns>A new object deserialized from the JSON contained in the given file.</returns>
+    [System.Diagnostics.Contracts.Pure]
     public static TValue? Deserialize<TValue>(string filePath, JsonTypeInfo<TValue> typeInfo)
     {
         var text = File.ReadAllText(filePath);
@@ -42,6 +43,7 @@ public static class FileLoader
     /// from the specified directory, identified by their file names (excluding extensions).
     /// </returns>
     /// <exception cref="DirectoryNotFoundException">The requested directory was not found on the filesystem.</exception>
+    [System.Diagnostics.Contracts.Pure]
     public static IReadOnlyDictionary<string, T?> DeserializeDir<T>(string dirPath,
         JsonTypeInfo<T> typeInfo,
         bool recurse = false)
@@ -56,7 +58,7 @@ public static class FileLoader
 
     private static Dictionary<string, T?> DeserializeDirTopOnly<T>(string dirPath, JsonTypeInfo<T> typeInfo)
     {
-        var files = Directory.GetFiles(dirPath, "*", SearchOption.TopDirectoryOnly);
+        var files = Directory.GetFiles(dirPath, "*.json", SearchOption.TopDirectoryOnly);
         var dict = new Dictionary<string, T?>(files.Length);
 
         foreach (var path in files)
@@ -69,13 +71,13 @@ public static class FileLoader
 
     private static Dictionary<string, T?> DeserializeDirAllSubdirs<T>(string dirPath, JsonTypeInfo<T> typeInfo)
     {
-        var files = Directory.GetFiles(dirPath, "*", SearchOption.AllDirectories);
+        var files = Directory.GetFiles(dirPath, "*.json", SearchOption.AllDirectories);
         var dict = new Dictionary<string, T?>(files.Length);
 
         foreach (var path in files)
         {
             var key = string.Join('.',
-                Path.GetRelativePath(dirPath, path)
+                Path.ChangeExtension(Path.GetRelativePath(dirPath, path), null)
                     .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
             dict.Add(key, Deserialize(path, typeInfo));
         }
