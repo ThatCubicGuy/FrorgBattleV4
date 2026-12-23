@@ -19,11 +19,17 @@ public static class FileLoader
     /// <param name="typeInfo">JSON type info of the type to deserialize to.</param>
     /// <typeparam name="TValue">Object type to deserialize to.</typeparam>
     /// <returns>A new object deserialized from the JSON contained in the given file.</returns>
+    /// <exception cref="JsonException">
+    /// The JSON is invalid.
+    /// -or- <typeparamref name="TValue"/> is not compatible with the JSON.
+    /// -or- There is remaining data in the string beyond a single JSON value.
+    /// -or- The JSON value is null.
+    /// </exception>
     [System.Diagnostics.Contracts.Pure]
-    public static TValue? Deserialize<TValue>(string filePath, JsonTypeInfo<TValue> typeInfo)
+    public static TValue Deserialize<TValue>(string filePath, JsonTypeInfo<TValue> typeInfo)
     {
         var text = File.ReadAllText(filePath);
-        return JsonSerializer.Deserialize(text, typeInfo);
+        return JsonSerializer.Deserialize(text, typeInfo) ?? throw new JsonException("JSON value cannot be null.");
     }
 
     /// <summary>
@@ -39,12 +45,14 @@ public static class FileLoader
     /// </param>
     /// <typeparam name="T">Object type to deserialize to.</typeparam>
     /// <returns>
-    /// An IReadOnlyDictionary&lt;string, TJson?&gt; containing objects deserialized
+    /// An <see cref="IReadOnlyDictionary&lt;string, TJson&gt;"/> containing objects deserialized
     /// from the specified directory, identified by their file names (excluding extensions).
     /// </returns>
-    /// <exception cref="DirectoryNotFoundException">The requested directory was not found on the filesystem.</exception>
+    /// <exception cref="DirectoryNotFoundException">
+    /// The requested directory was not found on the filesystem.
+    /// </exception>
     [System.Diagnostics.Contracts.Pure]
-    public static IReadOnlyDictionary<string, T?> DeserializeDir<T>(string dirPath,
+    public static IReadOnlyDictionary<string, T> DeserializeDir<T>(string dirPath,
         JsonTypeInfo<T> typeInfo,
         bool recurse = false)
     {
@@ -84,30 +92,46 @@ public static class FileLoader
     }
 
     [System.Diagnostics.Contracts.Pure]
-    private static Dictionary<string, T?> DeserializeDirTopOnly<T>(string dirPath, JsonTypeInfo<T> typeInfo)
+    private static Dictionary<string, T> DeserializeDirTopOnly<T>(string dirPath, JsonTypeInfo<T> typeInfo)
     {
         var files = Directory.GetFiles(dirPath, "*.json", SearchOption.TopDirectoryOnly);
-        var dict = new Dictionary<string, T?>(files.Length);
+        var dict = new Dictionary<string, T>(files.Length);
 
         foreach (var path in files)
         {
-            dict.Add(Path.GetFileNameWithoutExtension(path), Deserialize(path, typeInfo));
+            try
+            {
+                var key = Path.GetFileNameWithoutExtension(path).Replace('.', '+');
+                dict.Add(key, Deserialize(path, typeInfo));
+            }
+            catch (JsonException)
+            {
+                // We ignore invalid files for now
+            }
         }
 
         return dict;
     }
 
-    private static Dictionary<string, T?> DeserializeDirAllSubdirs<T>(string dirPath, JsonTypeInfo<T> typeInfo)
+    [System.Diagnostics.Contracts.Pure]
+    private static Dictionary<string, T> DeserializeDirAllSubdirs<T>(string dirPath, JsonTypeInfo<T> typeInfo)
     {
         var files = Directory.GetFiles(dirPath, "*.json", SearchOption.AllDirectories);
-        var dict = new Dictionary<string, T?>(files.Length);
+        var dict = new Dictionary<string, T>(files.Length);
 
         foreach (var path in files)
         {
-            var key = string.Join('.',
-                Path.ChangeExtension(Path.GetRelativePath(dirPath, path), null)
-                    .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
-            dict.Add(key, Deserialize(path, typeInfo));
+            try
+            {
+                var key = string.Join('.',
+                    Path.ChangeExtension(Path.GetRelativePath(dirPath, path), null)
+                        .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                dict.Add(key, Deserialize(path, typeInfo));
+            }
+            catch (JsonException)
+            {
+                // We ignore invalid files for now
+            }
         }
 
         return dict;
