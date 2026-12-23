@@ -56,6 +56,34 @@ public static class FileLoader
         return recurse ? DeserializeDirAllSubdirs(dirPath, typeInfo) : DeserializeDirTopOnly(dirPath, typeInfo);
     }
 
+    /// <summary>
+    /// Deserializes every file in the given directory to a dictionary
+    /// using the file name without extension of the files read.
+    /// This method creates any directories that do not already exist
+    /// instead of throwing a <see cref="DirectoryNotFoundException"/>.
+    /// </summary>
+    /// <param name="dirPath">Path to the directory whose contents should be opened.</param>
+    /// <param name="typeInfo">JSON type info of the type to deserialize to.</param>
+    /// <param name="recurse">
+    /// Whether to recurse into subdirectories. Files within subdirectories will have their keys
+    /// separated by periods, i.e. a file such as dir1/dir2/file.json within the parent directory
+    /// will be identified by dir1.dir2.file in the returned dictionary. Default is false.
+    /// </param>
+    /// <typeparam name="T">Object type to deserialize to.</typeparam>
+    /// <returns>
+    /// An <see cref="IReadOnlyDictionary&lt;string, TJson&gt;"/> containing objects deserialized
+    /// from the specified directory, identified by their file names (excluding extensions).
+    /// </returns>
+    [System.Diagnostics.Contracts.Pure]
+    public static IReadOnlyDictionary<string, T> SafeDeserializeDir<T>(string dirPath,
+        JsonTypeInfo<T> typeInfo,
+        bool recurse = false)
+    {
+        Directory.CreateDirectory(dirPath);
+        return DeserializeDir(dirPath, typeInfo, recurse);
+    }
+
+    [System.Diagnostics.Contracts.Pure]
     private static Dictionary<string, T?> DeserializeDirTopOnly<T>(string dirPath, JsonTypeInfo<T> typeInfo)
     {
         var files = Directory.GetFiles(dirPath, "*.json", SearchOption.TopDirectoryOnly);
