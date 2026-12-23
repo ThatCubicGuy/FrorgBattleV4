@@ -50,9 +50,7 @@ public enum CostType
 [JsonDerivedType(typeof(StatPercentage), "stat_percentage")]
 public abstract record CostFormula
 {
-    private CostFormula()
-    {
-    }
+    private CostFormula() { }
 
     public abstract double Resolve(EntityUid user, BattleEnvironment env);
 

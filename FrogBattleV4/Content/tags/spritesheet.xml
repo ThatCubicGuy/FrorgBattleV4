@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Spritesheet>
+	<Texture>textures/gui/spritesheet</Texture>
+    <Regions>
+        <Region name="cell" x="0" y="0" width="75" height="23" />
+        <Region name="hover-1" x="0" y="23" width="75" height="23" />
+        <Region name="hover-2" x="75" y="23" width="75" height="23" />
+	<Region name="press-1" x="0" y="46" width="75" height="23" />
+        <Region name="press-2" x="75" y="46" width="75" height="23" />
+    </Regions>
+    <Animations>
+	    <Animation name="hover" delay="200">
+		    <Frame region="hover-1" />
+		    <Frame region="hover-2" />
+	    </Animation>
+	    <Animation name="press" delay="500">
+		    <Frame region="press-1" />
+		    <Frame region="press-2" />
+	    </Animation>
+    </Animations>
+</Spritesheet>

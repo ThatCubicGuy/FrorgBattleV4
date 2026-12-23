@@ -42,6 +42,6 @@
       <ProjectReference Include="..\FrorgWork\FrorgWork.csproj" />
     </ItemGroup>
     <ItemGroup>
-      <Folder Include="PROTOTYPES\examples\consumables\" />
+      <Folder Include="PROTOTYPES\assets\consumables\" />
     </ItemGroup>
 </Project>

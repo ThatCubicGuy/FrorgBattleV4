@@ -1,0 +1,61 @@
+using System;
+using System.Threading.Tasks;
+using FrogBattleV4.Core;
+using FrogBattleV4.Core.Calculation;
+using FrorgWork;
+using FrorgWork.Scenes;
+using Microsoft.Xna.Framework;
+
+namespace FrogBattleV4.UI;
+
+public class BattleScene(FrorgGameBase game, BattleManager battleManager) : GameScene(game)
+{
+    private Task _battleTask = null!;
+
+    /// <summary>
+    /// Indicates whether the battle in this scene has completed.
+    /// </summary>
+    public bool Completed => _battleTask.IsCompleted;
+
+    public override void Initialize()
+    {
+        _battleTask = battleManager.RunAsync();
+        base.Initialize();
+    }
+
+    public override void Update(GameTime gameTime)
+    {
+        base.Update(gameTime);
+    }
+
+    public override void Draw(GameTime gameTime)
+    {
+        SpriteBatch.Begin();
+
+        var pos = new Vector2(0, 0);
+        byte colValue = 0;
+        foreach (var team in battleManager.Teams.Values)
+        {
+            colValue += 1;
+            var color = new Color(
+                (byte)(((colValue >> 0) & 1) * byte.MaxValue),
+                (byte)(((colValue >> 1) & 1) * byte.MaxValue),
+                (byte)(((colValue >> 2) & 1) * byte.MaxValue),
+                byte.MaxValue);
+            SpriteBatch.DrawString(Game.GameFont, team.Uid.ToString(), pos, color);
+            pos.Y += 20;
+            foreach (var member in team.GetAllMembers())
+            {
+                var entity = battleManager.Entities[member];
+
+                SpriteBatch.DrawString(Game.GameFont,
+                    $"- {entity.Uid.ToString()}: HP {entity.Pools[PoolName.Hp]:R}",
+                    pos, color);
+                pos.Y += 20;
+            }
+        }
+
+        SpriteBatch.End();
+        base.Draw(gameTime);
+    }
+}

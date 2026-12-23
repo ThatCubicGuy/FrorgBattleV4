@@ -7,5 +7,10 @@ namespace FrogBattleV4.Core;
 /// <param name="Path">Path of the resource ID; e.g. "root".</param>
 public readonly record struct Identifier(string Namespace, string Path)
 {
+    /// <summary>
+    /// Converts this instance of <see cref="Identifier"/> to string
+    /// using a "namespace:path" format.
+    /// </summary>
+    /// <returns></returns>
     public override string ToString() => $"{Namespace}:{Path}";
 }

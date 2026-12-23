@@ -13,15 +13,29 @@
 
 #---------------------------------- Content ---------------------------------#
 
-#begin textures/fonts/default.spritefont
+#begin fonts/default.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /processorParam:PremultiplyAlpha=True
 /processorParam:TextureFormat=Compressed
-/processorParam:Version=3.8.6.1
-/build:textures/fonts/default.spritefont
+/build:fonts/default.spritefont
 
-#begin textures/gui/Cell.png
+#begin sounds/Lovewire at 11 00pm (午後11時の愛のワイヤー).ogg
+/importer:OggImporter
+/processor:SongProcessor
+/processorParam:Quality=Best
+/build:sounds/Lovewire at 11 00pm (午後11時の愛のワイヤー).ogg;sounds/lexycat_lovewire-at-11pm.ogg
+
+#begin sounds/The Gravity [With Lyrics] (Asuka Theme) - Guilty Gear Strive OST.mp3
+/importer:Mp3Importer
+/processor:SongProcessor
+/processorParam:Quality=Best
+/build:sounds/The Gravity [With Lyrics] (Asuka Theme) - Guilty Gear Strive OST.mp3;sounds/ggst_the-gravity.mp3
+
+#begin tags/spritesheet.xml
+/copy:tags/spritesheet.xml
+
+#begin textures/gui/spritesheet.png
 /importer:TextureImporter
 /processor:TextureProcessor
 /processorParam:ColorKeyColor=255,0,255,255
@@ -31,45 +45,5 @@
 /processorParam:ResizeToPowerOfTwo=False
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
-/build:textures/gui/Cell.png
-
-#begin textures/gui/Cell.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
-/build:textures/gui/Cell.png
-
-#begin textures/gui/Cursor.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
-/build:textures/gui/Cursor.png
-
-#begin textures/gui/Cursor.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/processorParam:Version=3.8.6.1
-/build:textures/gui/Cursor.png
+/build:textures/gui/spritesheet.png
 

@@ -40,7 +40,7 @@ public sealed partial class BattleManager
 
     public long CreationTime { get; }
 
-    public async Task RunAsync(CancellationToken cancellationToken)
+    public async Task RunAsync(CancellationToken cancellationToken = default)
     {
         // TODO (Nova): incomplete
         foreach (var turn in GetScheduledActions(Entities.Keys))

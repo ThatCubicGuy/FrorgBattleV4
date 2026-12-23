@@ -2,6 +2,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 
 namespace FrogBattleV4.Core.Registries;
@@ -10,39 +11,68 @@ namespace FrogBattleV4.Core.Registries;
 /// Encapsulates a set of entries, each registered under a namespaced identifier,
 /// optimized for efficient value retrieval.
 /// </summary>
-/// <param name="identifier">Namespaced identifier for this registry.</param>
 /// <typeparam name="TEntry">Type of entries stored within this registry.</typeparam>
-public class Registry<TEntry>(Identifier identifier)
-    where TEntry : notnull
+public class Registry<TEntry> where TEntry : notnull
 {
-    /// <summary>
-    /// Used to synchronize access to this registry.
-    /// </summary>
-    private Lock SyncRoot { get; } = new();
     private Dictionary<Identifier, EntryOrFactory>? _pending = new();
     private FrozenDictionary<Identifier, TEntry>? _entries;
 
-    /// <summary>
-    /// Gets the resource key representing this registry in the root registry.
-    /// </summary>
-    public ResourceKey<Registry<TEntry>> Key { get; } = new(RootRegistry.Id, identifier);
+    // Used to synchronize access to this registry.
+    private Lock SyncRoot { get; } = new();
+    private InvalidOperationException NotFrozenException => new($"Registry {Key} has not yet been frozen.");
+    private InvalidOperationException AlreadyFrozenException => new($"Registry {Key} has already been frozen.");
 
     /// <summary>
-    /// Indicates whether this registry has been frozen and no longer accepts changes.
+    /// Creates a new <see cref="Registry&lt;TEntry&gt;"/> with the specified resource key.
     /// </summary>
-    [MemberNotNullWhen(true, nameof(_entries))]
-    [MemberNotNullWhen(false, nameof(_pending))]
+    /// <param name="registryKey">Resource key representing this registry.</param>
+    public Registry(ResourceKey<Registry<TEntry>> registryKey)
+    {
+        Key = registryKey;
+    }
+
+    /// <summary>
+    /// Creates a new <see cref="Registry&lt;TEntry&gt;"/> with the
+    /// given identifier which is placed in the root registry.
+    /// </summary>
+    /// <param name="identifier">Namespaced identifier for this registry.</param>
+    protected Registry(Identifier identifier)
+    {
+        Key = new ResourceKey<Registry<TEntry>>(RootRegistry.Id, identifier);
+    }
+
+    /// <summary>
+    /// Gets a collection containing the resource keys of every entry in this registry.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The registry was not frozen.</exception>
+    public IReadOnlyCollection<ResourceKey<TEntry>> Entries => Frozen
+        ? field ??= [.. _entries!.Keys.Select(id => ResourceKey.Create(Key, id))]
+        : throw NotFrozenException;
+
+    /// <summary>
+    /// Gets the resource key representing this registry.
+    /// </summary>
+    public ResourceKey<Registry<TEntry>> Key { get; }
+
+    /// <summary>
+    /// Indicates whether this registry has been
+    /// frozen and supports retrieval of entries.
+    /// </summary>
     public bool Frozen { get; private set; }
+
+    /// <summary>
+    /// Returns the amount of entries loaded in this registry.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The registry was not frozen.</exception>
+    public int Count => Frozen ? _entries!.Count : throw NotFrozenException;
 
     /// <summary>
     /// Gets the entry with the given identifier in this registry.
     /// </summary>
     /// <param name="id">Identifier to look up.</param>
-    /// <exception cref="InvalidOperationException">The registry was not frozen yet.</exception>
+    /// <exception cref="InvalidOperationException">The registry was not frozen.</exception>
     /// <exception cref="KeyNotFoundException">The requested ID does not exist in the registry.</exception>
-    public TEntry this[Identifier id] => Frozen
-        ? _entries[id]
-        : throw new InvalidOperationException($"Registry {Key} has not yet been frozen.");
+    public TEntry this[Identifier id] => Frozen ? _entries![id] : throw NotFrozenException;
 
     /// <summary>
     /// Tries getting the entry associated with the specified ID.
@@ -53,44 +83,25 @@ public class Registry<TEntry>(Identifier identifier)
     /// otherwise, the default value for type <typeparamref name="TEntry"/>.
     /// </param>
     /// <returns>True if the registry is frozen and the key was found; otherwise, false.</returns>
+    [System.Diagnostics.Contracts.Pure]
     public bool TryGetEntry(Identifier id, [MaybeNullWhen(false)] out TEntry entry)
     {
-        if (Frozen && _entries.TryGetValue(id, out entry)) return true;
+        if (Frozen && _entries!.TryGetValue(id, out entry)) return true;
         entry = default;
         return false;
     }
 
     /// <summary>
-    /// Gets a collection of every entry in this registry.
-    /// </summary>
-    /// <exception cref="InvalidOperationException"></exception>
-    public IEnumerable<ResourceKey<TEntry>> EnumerateEntries()
-    {
-        if (!Frozen)
-        {
-            throw new InvalidOperationException($"Registry {Key} has not yet been frozen.");
-        }
-
-        foreach (var entry in _entries.Keys)
-        {
-            yield return ResourceKey.Create(Key, entry);
-        }
-    }
-
-    /// <summary>
     /// Freezes the registry with its current entries. No more changes may occur after freezing.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The registry is already frozen.</exception>
+    /// <exception cref="InvalidOperationException">The registry has already been frozen.</exception>
     internal void Freeze()
     {
         lock (SyncRoot)
         {
-            if (Frozen)
-            {
-                throw new InvalidOperationException($"Registry {Key} has already been frozen.");
-            }
+            if (Frozen) throw AlreadyFrozenException;
 
-            _entries = _pending.ToFrozenDictionary(key => key.Key, value => value.Value switch
+            _entries = _pending!.ToFrozenDictionary(key => key.Key, value => value.Value switch
             {
                 TEntry entry => entry,
                 Func<TEntry> factory => factory.Invoke(),
@@ -140,12 +151,9 @@ public class Registry<TEntry>(Identifier identifier)
     {
         lock (SyncRoot)
         {
-            if (Frozen)
-            {
-                throw new InvalidOperationException($"Registry {Key} has already been frozen.");
-            }
+            if (Frozen) throw AlreadyFrozenException;
 
-            _pending.Add(id, entryOrFactory);
+            _pending!.Add(id, entryOrFactory);
         }
     }
 
@@ -153,7 +161,7 @@ public class Registry<TEntry>(Identifier identifier)
     {
         lock (SyncRoot)
         {
-            return !Frozen && _pending.TryAdd(id, entryOrFactory);
+            return !Frozen && _pending!.TryAdd(id, entryOrFactory);
         }
     }
 

@@ -13,7 +13,5 @@ public class PoolRequirement : IShardRequirement
         return env.GetPoolValue(state.User, Pool).IsWithinRange(MinValue, MaxValue);
     }
 
-    public void GenerateFulfill(LinkResolutionState state, BattleEnvironment env, CommandBuilder builder)
-    {
-    }
+    public void GenerateFulfill(LinkResolutionState state, BattleEnvironment env, CommandBuilder builder) { }
 }

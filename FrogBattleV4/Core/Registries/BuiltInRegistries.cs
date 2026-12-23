@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json.Serialization.Metadata;
 using FrogBattleV4.Core.Abilities;
@@ -11,32 +9,33 @@ using FrorgWork.Files;
 namespace FrogBattleV4.Core.Registries;
 
 /// <summary>
-/// Exposes the default registries built into FrorgBattle.
+/// Holds the default registries built into FrorgBattle.
 /// </summary>
 public static class BuiltInRegistries
 {
-    internal const string AssetFolder = "PROTOTYPES/examples";
-    internal const string FightersAssetFolder = "fighters";
-    internal const string ShardsAssetFolder = "shards";
-    internal const string ConsumablesAssetFolder = "consumables";
-    internal const string StatusEffectsAssetFolder = "status-effects";
+    private const string DevDir = "PROTOTYPES/";
+    internal const string AssetFolderPath = DevDir + "assets";
+    internal const string DropInFolderPath = DevDir + "custom";
+    internal const string FightersPath = "fighters";
+    internal const string ShardsPath = "shards";
+    internal const string ConsumablesPath = "consumables";
+    internal const string StatusEffectsPath = "status-effects";
 
-    // Maybe turn these into lazy initialization?
     static BuiltInRegistries()
     {
         Fighters = new ResourceKey<Registry<Fighter>>(RootRegistry.Id,
-            new Identifier(FrorgBattle.DefaultNamespace, nameof(Fighters).ToSnakeCase()));
+            new Identifier(FrorgBattle.DefaultNamespace, FightersPath));
         Shards = new ResourceKey<Registry<Shard>>(RootRegistry.Id,
-            new Identifier(FrorgBattle.DefaultNamespace, nameof(Shards).ToSnakeCase()));
+            new Identifier(FrorgBattle.DefaultNamespace, ShardsPath));
         Consumables = new ResourceKey<Registry<Consumable>>(RootRegistry.Id,
-            new Identifier(FrorgBattle.DefaultNamespace, nameof(Consumables).ToSnakeCase()));
+            new Identifier(FrorgBattle.DefaultNamespace, ConsumablesPath));
         StatusEffects = new ResourceKey<Registry<StatusEffect>>(RootRegistry.Id,
-            new Identifier(FrorgBattle.DefaultNamespace, nameof(StatusEffects).ToSnakeCase()));
+            new Identifier(FrorgBattle.DefaultNamespace, StatusEffectsPath));
 
-        FighterRegistry = new Registry<Fighter>(Fighters.Entry);
-        ShardRegistry = new Registry<Shard>(Shards.Entry);
-        ConsumableRegistry = new Registry<Consumable>(Consumables.Entry);
-        StatusEffectRegistry = new Registry<StatusEffect>(StatusEffects.Entry);
+        FighterRegistry = new Registry<Fighter>(Fighters);
+        ShardRegistry = new Registry<Shard>(Shards);
+        ConsumableRegistry = new Registry<Consumable>(Consumables);
+        StatusEffectRegistry = new Registry<StatusEffect>(StatusEffects);
     }
 
     public static ResourceKey<RootRegistry> Root => RootRegistry.Key;
@@ -56,19 +55,31 @@ public static class BuiltInRegistries
     /// </summary>
     internal static void Initialize()
     {
-        AddToRegistryFromFiles(FightersAssetFolder, FighterRegistry,
+        AddToRegistryFromFiles(CombinePath(AssetFolderPath, FightersPath),
+            FrorgBattle.DefaultNamespace, FighterRegistry,
             AppSerializerContext.Default.Fighter);
-        AddToRegistryFromFiles(ShardsAssetFolder, ShardRegistry,
+        AddToRegistryFromFiles(CombinePath(AssetFolderPath, ShardsPath),
+            FrorgBattle.DefaultNamespace, ShardRegistry,
             AppSerializerContext.Default.Shard);
-        AddToRegistryFromFiles(ConsumablesAssetFolder, ConsumableRegistry,
+        AddToRegistryFromFiles(CombinePath(AssetFolderPath, ConsumablesPath),
+            FrorgBattle.DefaultNamespace, ConsumableRegistry,
             AppSerializerContext.Default.Consumable);
-        AddToRegistryFromFiles(StatusEffectsAssetFolder, StatusEffectRegistry,
+        AddToRegistryFromFiles(CombinePath(AssetFolderPath, StatusEffectsPath),
+            FrorgBattle.DefaultNamespace, StatusEffectRegistry,
             AppSerializerContext.Default.StatusEffect);
+
+        ScanCustomDir();
 
         FighterRegistry.Freeze();
         ShardRegistry.Freeze();
         ConsumableRegistry.Freeze();
         StatusEffectRegistry.Freeze();
+
+        System.Console.Out.WriteLine($"BuiltInRegistries.Initialize(): Successfully loaded " +
+                                     $"{FighterRegistry.Count} fighters, " +
+                                     $"{ShardRegistry.Count} shards, " +
+                                     $"{ConsumableRegistry.Count} consumables, and " +
+                                     $"{StatusEffectRegistry.Count} status effects.");
 
         RootRegistry.Instance.AddEntry(Fighters.Entry, FighterRegistry);
         RootRegistry.Instance.AddEntry(Shards.Entry, ShardRegistry);
@@ -76,27 +87,48 @@ public static class BuiltInRegistries
         RootRegistry.Instance.AddEntry(StatusEffects.Entry, StatusEffectRegistry);
     }
 
-    private static void AddToRegistryFromFiles<T>(string path, Registry<T> registry, JsonTypeInfo<T> typeInfo)
+    private static void AddToRegistryFromFiles<T>(string path, string @namespace, Registry<T> registry,
+        JsonTypeInfo<T> typeInfo)
         where T : notnull
     {
         try
         {
-            // Directory.CreateDirectory(path);
-            foreach (var kvp in DeserializeFromAssetDir(path, typeInfo))
+            foreach (var kvp in FileLoader.DeserializeDir(path, typeInfo))
             {
-                if (kvp.Value is null) continue;
-                registry.AddEntry(new Identifier(FrorgBattle.DefaultNamespace, kvp.Key), kvp.Value);
+                registry.AddEntry(new Identifier(@namespace, kvp.Key), kvp.Value);
             }
         }
         catch (DirectoryNotFoundException e)
         {
-            throw new RegistryLoadException("Error while loading registry files.", e);
+            throw new RegistryLoadException("Error while trying to load registry files: " +
+                                            $"The specified directory was not found. ({e.DirectoryPath})", e);
         }
     }
 
-    private static IReadOnlyDictionary<string, TValue?> DeserializeFromAssetDir<TValue>(
-        string subPath, JsonTypeInfo<TValue> typeInfo)
+    private static void ScanCustomDir()
     {
-        return FileLoader.DeserializeDir(Path.Join(AssetFolder, subPath), typeInfo, true);
+        Directory.CreateDirectory(DropInFolderPath);
+        foreach (var @namespace in Directory.GetDirectories(DropInFolderPath))
+        {
+            AddToRegistryFromFiles(CombinePath(DropInFolderPath, path: [@namespace, FightersPath]),
+                @namespace, FighterRegistry, AppSerializerContext.Default.Fighter);
+            AddToRegistryFromFiles(CombinePath(DropInFolderPath, path: [@namespace, ShardsPath]),
+                @namespace, ShardRegistry, AppSerializerContext.Default.Shard);
+            AddToRegistryFromFiles(CombinePath(DropInFolderPath, path: [@namespace, ConsumablesPath]),
+                @namespace, ConsumableRegistry, AppSerializerContext.Default.Consumable);
+            AddToRegistryFromFiles(CombinePath(DropInFolderPath, path: [@namespace, StatusEffectsPath]),
+                @namespace, StatusEffectRegistry, AppSerializerContext.Default.StatusEffect);
+        }
+    }
+
+    /// <summary>
+    /// Returns the combined path described by the given collection of strings.
+    /// </summary>
+    /// <param name="folder">Starting point of the path.</param>
+    /// <param name="path">Rest of the path elements.</param>
+    /// <returns>An absolute path combined from every supplied string.</returns>
+    private static string CombinePath(string folder, params System.ReadOnlySpan<string> path)
+    {
+        return Path.Combine(Path.GetFullPath(folder), Path.Join(path));
     }
 }

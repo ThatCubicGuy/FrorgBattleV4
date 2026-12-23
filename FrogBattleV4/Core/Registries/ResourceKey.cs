@@ -12,6 +12,7 @@ public record ResourceKey<T>(Identifier Registry, Identifier Entry) where T : no
     /// Gets the root ResourceKey associated with the registry containing this entry.
     /// </summary>
     /// <returns>A new ResourceKey representing the containing registry.</returns>
+    [System.Diagnostics.Contracts.Pure]
     public ResourceKey<Registry<T>> GetRegistryKey() => new(Registry: RootRegistry.Key.Entry, Entry: Registry);
 
     /// <summary>
@@ -19,14 +20,16 @@ public record ResourceKey<T>(Identifier Registry, Identifier Entry) where T : no
     /// </summary>
     /// <param name="registryKey">Key for the registry to check belonging to.</param>
     /// <returns>True if this key belongs to the specified registry, false otherwise.</returns>
+    [System.Diagnostics.Contracts.Pure]
     public bool IsFor(ResourceKey<Registry<T>> registryKey) => Registry == registryKey.Entry;
 
     /// <summary>
     /// Converts this instance of <see cref="ResourceKey&lt;T&gt;"/> to string
-    /// using a "registry.namespace.path" format.
+    /// using a "namespace:registry/namespace:entry" format.
     /// </summary>
     /// <returns>A string representation of this ResourceKey.</returns>
-    public override string ToString() => $"{Registry.Namespace}:{Registry.Path}/{Entry.Namespace}:{Entry.Path}";
+    [System.Diagnostics.Contracts.Pure]
+    public override string ToString() => $"{Registry}/{Entry}";
 }
 
 /// <summary>
@@ -39,6 +42,7 @@ public static class ResourceKey
     /// </summary>
     /// <param name="registryKey">Resource key of the registry that this entry belongs to.</param>
     /// <param name="id">Identifier for this entry.</param>
+    [System.Diagnostics.Contracts.Pure]
     public static ResourceKey<T> Create<T>(ResourceKey<Registry<T>> registryKey, Identifier id) where T : notnull
     {
         return new ResourceKey<T>(registryKey.Entry, id);

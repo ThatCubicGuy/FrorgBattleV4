@@ -17,7 +17,5 @@ public class StatRequirement : IShardRequirement
         }.Calculate(env).IsWithinRange(MinValue, MaxValue);
     }
 
-    public void GenerateFulfill(LinkResolutionState state, BattleEnvironment env, CommandBuilder builder)
-    {
-    }
+    public void GenerateFulfill(LinkResolutionState state, BattleEnvironment env, CommandBuilder builder) { }
 }
