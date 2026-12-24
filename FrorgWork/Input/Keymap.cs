@@ -15,12 +15,12 @@ public class Keymap : IKeymap
         _map = map;
     }
 
-    public InputState Translate(KeyboardState previous, KeyboardState current)
+    public InputState1 Translate(KeyboardState previous, KeyboardState current)
     {
         return _map.Keys.Where(key =>
                 // Scan only non-idle keys (to avoid messier priority)
-                GameInput.GetStatus(previous[key], current[key]) != InputStatus.Idle)
-            .Aggregate(default(InputState), (state, key) =>
+                GameInput.GetStatus(previous[key], current[key]) != InputState.Idle)
+            .Aggregate(default(InputState1), (state, key) =>
                 // Pressed and Released states take priority over Idle and Held
                 state.With(_map[key], GameInput.GetStatus(previous[key], current[key])));
     }

@@ -4,5 +4,5 @@ namespace FrorgWork.Input;
 
 public interface IKeymap
 {
-    InputState Translate(KeyboardState previous, KeyboardState current);
+    InputState1 Translate(KeyboardState previous, KeyboardState current);
 }

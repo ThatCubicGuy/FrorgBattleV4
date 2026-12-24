@@ -1,3 +1,7 @@
+using FrorgWork.Audio;
+using FrorgWork.Graphics;
+using FrorgWork.Input;
+using FrorgWork.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -10,8 +14,20 @@ public class FrorgGameBase : Game
 {
     private readonly GraphicsDeviceManager _graphicsDeviceManager;
 
+    public TextureAtlas Atlas { get; private set; }
+    public SpriteFont GameFont { get; private set; }
     protected SpriteBatch SpriteBatch { get; private set; }
     protected GameScene CurrentScene { get; set; }
+
+    /// <summary>
+    /// Gets a reference to the input management system.
+    /// </summary>
+    protected InputManager Input { get; private set; }
+
+    /// <summary>
+    /// Gets a reference to the audio control system.
+    /// </summary>
+    protected AudioController Audio { get; private set; }
 
     /// <summary>
     /// Creates the game instance.
@@ -35,13 +51,33 @@ public class FrorgGameBase : Game
         Window.Title = title;
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+        Input = new InputManager();
+        Audio = new AudioController();
     }
 
     protected override void LoadContent()
     {
         SpriteBatch = new SpriteBatch(GraphicsDevice);
+        GameFont = Content.Load<SpriteFont>("fonts/default");
+        Atlas = TextureAtlas.FromFile(Content, "tags/spritesheet.xml");
+        System.Console.Out.WriteLine("Successfully loaded spritesheet.");
 
         base.LoadContent();
+    }
+
+    protected override void UnloadContent()
+    {
+        // Dispose of the audio controller.
+        Audio.Dispose();
+
+        base.UnloadContent();
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        Input.Update(gameTime);
+        Audio.Update(gameTime);
+        base.Update(gameTime);
     }
 
     protected override void Dispose(bool disposing)

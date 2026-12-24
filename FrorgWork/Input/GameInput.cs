@@ -10,7 +10,7 @@ public static class GameInput
 {
     private static KeyboardState _previousKeyboardState;
     private static KeyboardState _currentKeyboardState;
-    private static InputState _inputState;
+    private static InputState1 _inputState;
 
     public static readonly Keymap DefaultKeymap = Keymap.GetBuilder()
         .Map(InputAction.Confirm, Keys.Z, Keys.Enter, Keys.Space)
@@ -32,21 +32,21 @@ public static class GameInput
         _inputState = LoadedKeymap.Translate(_previousKeyboardState, _currentKeyboardState);
     }
 
-    public static InputState GetState() => _inputState;
+    public static InputState1 GetState() => _inputState;
 
-    public static InputStatus GetStatus(KeyState previous, KeyState current)
+    public static InputState GetStatus(KeyState previous, KeyState current)
     {
         return GetStatus(previous == KeyState.Down, current == KeyState.Down);
     }
 
-    public static InputStatus GetStatus(bool previous, bool current)
+    public static InputState GetStatus(bool previous, bool current)
     {
         return (previous, current) switch
         {
-            (false, false) => InputStatus.Idle,
-            (false, true) => InputStatus.Pressed,
-            (true, true) => InputStatus.Held,
-            (true, false) => InputStatus.Released,
+            (false, false) => InputState.Idle,
+            (false, true) => InputState.Pressed,
+            (true, true) => InputState.Held,
+            (true, false) => InputState.Released,
         };
     }
 }

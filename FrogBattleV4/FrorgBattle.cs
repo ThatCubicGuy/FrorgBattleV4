@@ -1,4 +1,5 @@
 ﻿#nullable disable
+using System;
 using System.Linq;
 using FrogBattleV4.Core;
 using FrogBattleV4.Core.Entities;
@@ -30,6 +31,7 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
     // Non-graphical resources and initialization
     protected override void Initialize()
     {
+        Console.Out.WriteLine("Starting FrorgBattle...");
         BuiltInRegistries.Initialize();
         RootRegistry.Instance.Freeze();
 

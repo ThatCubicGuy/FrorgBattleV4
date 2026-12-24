@@ -55,6 +55,7 @@ public static class BuiltInRegistries
     /// </summary>
     internal static void Initialize()
     {
+        System.Console.Out.WriteLine("Starting registry initialization...");
         AddToRegistryFromFiles(CombinePath(AssetFolderPath, FightersPath),
             FrorgBattle.DefaultNamespace, FighterRegistry,
             AppSerializerContext.Default.Fighter);
@@ -68,6 +69,7 @@ public static class BuiltInRegistries
             FrorgBattle.DefaultNamespace, StatusEffectRegistry,
             AppSerializerContext.Default.StatusEffect);
 
+        System.Console.Out.WriteLine($"Scanning custom directory \"{DropInFolderPath}\"...");
         ScanCustomDir();
 
         FighterRegistry.Freeze();

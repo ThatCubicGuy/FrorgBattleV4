@@ -14,14 +14,15 @@ namespace FrorgWork.Graphics;
 public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, IEnumerable<TItems> items)
     : DrawableGameComponent(game)
 {
+    private readonly SpriteFont _font = game.GameFont;
     private readonly ImmutableArray<TItems> _items = [.. items];
     private readonly List<TItems> _selectedItems = [];
     private readonly TaskCompletionSource<ImmutableArray<TItems>> _allSelectionsTcs = new();
     private TaskCompletionSource<TItems> _nextSelectionTcs = new();
 
+    private readonly Sprite _cursor = game.Atlas.GetRegion("cursor").ToSprite();
+    private readonly Sprite _cell = game.Atlas.GetRegion("cell").ToSprite();
     private SpriteBatch _spriteBatch;
-    private Texture2D _cursorTexture;
-    private Texture2D _cellTexture;
     private Point _location;
 
     public bool Focused { get; set; }
@@ -82,17 +83,21 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
         }
     }
 
-    public void MoveTo(Point location)
+    /// <summary>
+    /// Moves the menu to the specified location.
+    /// Returns this instance for fluent initialization.
+    /// </summary>
+    /// <param name="location">Location to move the menu to.</param>
+    /// <returns>This instance.</returns>
+    public RectangularMenu<TItems> MoveTo(Point location)
     {
         _location = location;
+        return this;
     }
 
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _cellTexture = Game.Content.Load<Texture2D>("textures/gui/Cell");
-        _cursorTexture = Game.Content.Load<Texture2D>("textures/gui/Cursor");
-
         base.LoadContent();
     }
 
@@ -102,7 +107,7 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
 
         foreach (var action in Enum.GetValues<InputAction>())
         {
-            if (GameInput.GetState()[action] == InputStatus.Pressed)
+            if (GameInput.GetState()[action] == InputState.Pressed)
             {
                 HandleInput(action);
             }
@@ -115,28 +120,22 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
 
         for (var i = 0; i < _items.Length; i++)
         {
+            var text = _items[i].ToString();
+            var size = _font.MeasureString(text);
             // Compute the position of the sprite based on the current index
             // MenuLocation + (TextureSize * (Column, Row))
-            var position = (_location + _cellTexture.Bounds.Size * TableCoords(i)).ToVector2();
-            _spriteBatch.Draw(i == CurrentIndex
-                    ? _cursorTexture
-                    : _cellTexture,
-                position,
-                _cellTexture.Bounds,
-                Color.White,
-                0.0f,
-                _cellTexture.Bounds.Size.ToVector2() / 2.0f,
-                Vector2.One,
-                SpriteEffects.None,
-                0.0f);
-            continue;
-            _spriteBatch.DrawString(null /*TODO*/,
+            var position = (_location + _cell.Region.Size * TableCoords(i)).ToVector2();
+            _spriteBatch.DrawSprite(i == CurrentIndex
+                    ? _cursor
+                    : _cell,
+                position);
+            _spriteBatch.DrawString(_font,
                 _items[i]
                     .ToString(),
                 position,
                 Color.Black,
                 0.0f,
-                _cellTexture.Bounds.Size.ToVector2() / 2.0f,
+                _cell.Center,
                 Vector2.One,
                 SpriteEffects.None,
                 0.0f);
