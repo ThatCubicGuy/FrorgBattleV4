@@ -4,6 +4,7 @@ using System.Linq;
 using FrogBattleV4.Core;
 using FrogBattleV4.Core.Entities;
 using FrogBattleV4.Core.Registries;
+using FrogBattleV4.Scenes;
 using FrogBattleV4.UI;
 using FrorgWork;
 using FrorgWork.Graphics;
@@ -35,14 +36,6 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
         BuiltInRegistries.Initialize();
         RootRegistry.Instance.Freeze();
 
-        CurrentScene = new BattleScene(this, BattleManager.GetBuilder()
-            .AddTeam(_battleDecider)
-            .AddMembers(BuiltInRegistries.FighterRegistry.Entries.Select(key => (FighterId)key.Entry))
-            .AddTeam(_battleDecider)
-            .AddMembers(BuiltInRegistries.FighterRegistry.Entries.Select(key => (FighterId)key.Entry))
-            .Build());
-        // Components.Add(CurrentScene);
-
         base.Initialize();
     }
 
@@ -50,6 +43,10 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
     protected override void LoadContent()
     {
         base.LoadContent();
+
+        CurrentScene = new TitleScene(this);
+        CurrentScene.Initialize();
+        Components.Add(CurrentScene);
 
         _cell = Atlas.CreateSprite("cell");
         _hover = Atlas.CreateAnimatedSprite("hover");
@@ -70,7 +67,7 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.Clear(Color.MidnightBlue);
+        // GraphicsDevice.Clear(Color.MidnightBlue);
 
         SpriteBatch.Begin();
 

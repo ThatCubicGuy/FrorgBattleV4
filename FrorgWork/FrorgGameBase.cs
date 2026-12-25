@@ -1,7 +1,6 @@
 using FrorgWork.Audio;
 using FrorgWork.Graphics;
 using FrorgWork.Input;
-using FrorgWork.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -22,12 +21,12 @@ public class FrorgGameBase : Game
     /// <summary>
     /// Gets a reference to the input management system.
     /// </summary>
-    protected InputManager Input { get; private set; }
+    public InputManager Input { get; private set; }
 
     /// <summary>
     /// Gets a reference to the audio control system.
     /// </summary>
-    protected AudioController Audio { get; private set; }
+    public AudioController Audio { get; private set; }
 
     /// <summary>
     /// Creates the game instance.
@@ -55,6 +54,19 @@ public class FrorgGameBase : Game
         Audio = new AudioController();
     }
 
+    /// <summary>
+    /// Switches the game scene to a new scene.
+    /// </summary>
+    /// <param name="scene"></param>
+    public void ChangeScene(GameScene scene)
+    {
+        // TODO: Safer scene switching
+        if (!ReferenceEquals(CurrentScene, scene))
+        {
+            CurrentScene = scene;
+        }
+    }
+
     protected override void LoadContent()
     {
         SpriteBatch = new SpriteBatch(GraphicsDevice);
@@ -78,6 +90,19 @@ public class FrorgGameBase : Game
         Input.Update(gameTime);
         Audio.Update(gameTime);
         base.Update(gameTime);
+
+        if (CurrentScene.HasEnded)
+        {
+            Components.Remove(CurrentScene);
+
+            if (!CurrentScene.IsDisposed)
+            {
+                CurrentScene.Dispose();
+            }
+
+            CurrentScene = CurrentScene.GetNextScene();
+            Components.Add(CurrentScene);
+        }
     }
 
     protected override void Dispose(bool disposing)

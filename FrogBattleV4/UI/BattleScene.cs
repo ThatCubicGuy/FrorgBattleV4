@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using FrogBattleV4.Core;
 using FrogBattleV4.Core.Calculation;
 using FrorgWork;
-using FrorgWork.Scenes;
 using Microsoft.Xna.Framework;
 
 namespace FrogBattleV4.UI;

@@ -13,12 +13,26 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin fonts/04B_30.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:fonts/04B_30.spritefont
+
 #begin fonts/default.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /processorParam:PremultiplyAlpha=True
 /processorParam:TextureFormat=Compressed
 /build:fonts/default.spritefont
+
+#begin fonts/FiraCodeNerdFont-Regular.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:fonts/FiraCodeNerdFont-Regular.spritefont
 
 #begin sounds/Lovewire at 11 00pm (午後11時の愛のワイヤー).ogg
 /importer:OggImporter
