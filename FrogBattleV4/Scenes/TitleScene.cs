@@ -23,8 +23,10 @@ public class TitleScene(FrorgGameBase game) : GameScene(game)
         {
             EndScene(new NonTitleScene(Game));
         }
-
-        base.Update(gameTime);
+        else if (Game.WasInputPressed(Keys.Escape))
+        {
+            Game.Exit();
+        }
     }
 
     public override void Draw(GameTime gameTime)
@@ -34,7 +36,6 @@ public class TitleScene(FrorgGameBase game) : GameScene(game)
         _spriteBatch.DrawString(Game.GameFont, "This is the title screen!",
             Game.Window.ClientBounds.Size.ToVector2() * 0.5f, Color.White);
         _spriteBatch.End();
-        base.Draw(gameTime);
     }
 
     protected override void Dispose(bool disposing)

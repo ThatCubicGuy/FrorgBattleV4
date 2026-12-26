@@ -3,6 +3,7 @@ using FrogBattleV4.Core;
 using FrogBattleV4.Core.Calculation;
 using FrorgWork;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace FrogBattleV4.Scenes;
 
@@ -24,10 +25,15 @@ public class BattleScene(FrorgGameBase game, BattleManager battleManager) : Game
     public override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
+        if (Game.WasInputPressed(Keys.Escape))
+        {
+            EndScene(new TitleScene(Game));
+        }
     }
 
     public override void Draw(GameTime gameTime)
     {
+        GraphicsDevice.Clear(Color.Black);
         SpriteBatch.Begin();
 
         var pos = new Vector2(0, 0);
@@ -53,7 +59,8 @@ public class BattleScene(FrorgGameBase game, BattleManager battleManager) : Game
             }
         }
 
+        pos = new Vector2(20, 160);
+
         SpriteBatch.End();
-        base.Draw(gameTime);
     }
 }

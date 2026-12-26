@@ -56,7 +56,7 @@ public abstract class GameScene : DrawableGameComponent
     protected new FrorgGameBase Game { get; }
 
     /// <summary>
-    /// Gets a common sprite batch used for all game scenes.
+    /// Gets a sprite batch used for this game scene.
     /// </summary>
     protected SpriteBatch SpriteBatch { get; private set; }
 
@@ -98,26 +98,36 @@ public abstract class GameScene : DrawableGameComponent
         HasEnded = true;
     }
 
+    /// <summary>
+    /// Initializes this game scene.
+    /// </summary>
     public override void Initialize()
     {
         Console.Out.WriteLine($"Initializing {GetType().Name}...");
         base.Initialize();
     }
 
+    /// <summary>
+    /// Loads necessary content for this game scene.
+    /// </summary>
     protected override void LoadContent()
     {
         Console.Out.WriteLine($"Loading {GetType().Name}...");
         SpriteBatch = new SpriteBatch(GraphicsDevice);
-        base.LoadContent();
     }
 
+    /// <summary>
+    /// Unloads content used by this game scene.
+    /// </summary>
     protected override void UnloadContent()
     {
         Console.Out.WriteLine($"Unloading {GetType().Name}...");
         Content.Unload();
-        base.UnloadContent();
     }
 
+    /// <summary>
+    /// Shuts down this game scene.
+    /// </summary>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);

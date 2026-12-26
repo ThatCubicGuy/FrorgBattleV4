@@ -56,19 +56,6 @@ public class FrorgGameBase : Game
     }
 
     /// <summary>
-    /// Switches the game scene to a new scene.
-    /// </summary>
-    /// <param name="scene"></param>
-    public void ChangeScene(GameScene scene)
-    {
-        // TODO: Safer scene switching
-        if (!ReferenceEquals(CurrentScene, scene))
-        {
-            CurrentScene = scene;
-        }
-    }
-
-    /// <summary>
     /// Gets whether the specified key was just pressed on the current frame.
     /// </summary>
     /// <param name="key">Keyboard key to check.</param>

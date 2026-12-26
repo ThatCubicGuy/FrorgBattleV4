@@ -1,8 +1,5 @@
 ﻿#nullable disable
 using System;
-using System.Linq;
-using FrogBattleV4.Core;
-using FrogBattleV4.Core.Entities;
 using FrogBattleV4.Core.Registries;
 using FrogBattleV4.Scenes;
 using FrogBattleV4.UI;
@@ -84,7 +81,6 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
         var input = Input.Keyboard;
         var speed = 4.0f;
         if (input.IsKeyHeld(Keys.Space)) speed += 6.0f;
-        if (input.WasKeyPressed(Keys.Escape)) Exit();
         if (input.IsKeyHeld(Keys.W) || input.IsKeyHeld(Keys.Up)) _pos.Y -= speed;
         if (input.IsKeyHeld(Keys.S) || input.IsKeyHeld(Keys.Down)) _pos.Y += speed;
         if (input.IsKeyHeld(Keys.A) || input.IsKeyHeld(Keys.Left)) _pos.X -= speed;
