@@ -9,6 +9,7 @@ namespace FrogBattleV4.Scenes;
 
 public class BattleScene(FrorgGameBase game, BattleManager battleManager) : GameScene(game)
 {
+    private readonly UI.Decider _decider = new();
     private Task _battleTask = null!;
 
     /// <summary>
@@ -59,7 +60,15 @@ public class BattleScene(FrorgGameBase game, BattleManager battleManager) : Game
             }
         }
 
-        pos = new Vector2(20, 160);
+        if (_decider.CurrentRequest is not null)
+        {
+            var (user, env) = _decider.CurrentRequest;
+            pos = new Vector2(20, 160);
+            foreach (var shard in env.GetShards(user))
+            {
+                
+            }
+        }
 
         SpriteBatch.End();
     }

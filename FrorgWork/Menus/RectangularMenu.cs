@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using FrorgWork.Input;
 using Microsoft.Xna.Framework;
@@ -11,6 +12,7 @@ namespace FrorgWork.Graphics;
 /// <summary>
 /// A selectable menu containing cells of identical size, arranged in a rectangular grid.
 /// </summary>
+[Experimental("FRORG002", Message = "Menus are currently being worked on and are subject to full reworks.")]
 public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, IEnumerable<TItems> items)
     : DrawableGameComponent(game)
 {
