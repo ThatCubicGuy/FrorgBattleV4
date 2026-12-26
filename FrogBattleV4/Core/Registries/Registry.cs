@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
@@ -45,8 +46,10 @@ public class Registry<TEntry> where TEntry : notnull
     /// Gets a collection containing the resource keys of every entry in this registry.
     /// </summary>
     /// <exception cref="InvalidOperationException">The registry was not frozen.</exception>
-    public IReadOnlyCollection<ResourceKey<TEntry>> Entries => Frozen
-        ? field ??= [.. _entries!.Keys.Select(id => ResourceKey.Create(Key, id))]
+    public ImmutableArray<ResourceKey<TEntry>> Entries => Frozen
+        ? field.IsDefault
+            ? field = [.. _entries!.Keys.Select(id => ResourceKey.Create(Key, id))]
+            : field
         : throw NotFrozenException;
 
     /// <summary>

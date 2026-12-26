@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using FrogBattleV4.Core;
 using FrorgWork;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,9 +20,13 @@ public class NonTitleScene(FrorgGameBase game) : GameScene(game)
 
     public override void Update(GameTime gameTime)
     {
-        if (Game.Input.Keyboard.WasKeyPressed(Keys.F))
+        if (Game.WasInputPressed(Keys.F))
         {
             EndScene(new TitleScene(Game));
+        }
+        else if (Game.WasInputPressed(Keys.X))
+        {
+            EndScene(new BattleSelectScene(Game));
         }
 
         base.Update(gameTime);

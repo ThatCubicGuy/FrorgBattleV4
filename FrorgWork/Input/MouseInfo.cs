@@ -81,7 +81,7 @@ public class MouseInfo
     /// </summary>
     /// <param name="button">The button to check.</param>
     /// <returns>true if the specified button was just pressed on the current frame; otherwise, false.</returns>
-    public bool WasButtonJustPressed(MouseButtons button)
+    public bool WasButtonPressed(MouseButtons button)
     {
         return this[button] is InputState.Pressed;
     }
@@ -91,7 +91,7 @@ public class MouseInfo
     /// </summary>
     /// <param name="button">The button to check.</param>
     /// <returns>true if the specified button was just released on the current frame; otherwise, false.</returns>
-    public bool WasButtonJustReleased(MouseButtons button)
+    public bool WasButtonReleased(MouseButtons button)
     {
         return this[button] is InputState.Released;
     }

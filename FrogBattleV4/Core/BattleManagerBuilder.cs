@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Text;
 using FrogBattleV4.Core.Abilities.Reactions;
 using FrogBattleV4.Core.Combat;
 using FrogBattleV4.Core.Entities;
@@ -122,6 +123,22 @@ public sealed partial class BattleManager
             }
 
             return manager;
+        }
+
+        public override string ToString()
+        {
+            if (_teams.Count == 0) return "[No teams]";
+            var output = new StringBuilder();
+            foreach (var team in _teams)
+            {
+                output.AppendLine($"{team.Uid}:");
+                foreach (var member in team.GetAllMembers())
+                {
+                    output.AppendLine($"{_fighters[member].Owner}");
+                }
+            }
+
+            return output.ToString();
         }
 
         private class ReactionLoader(BattleManager manager) : IReactionVisitor

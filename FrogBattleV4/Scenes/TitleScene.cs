@@ -19,7 +19,7 @@ public class TitleScene(FrorgGameBase game) : GameScene(game)
 
     public override void Update(GameTime gameTime)
     {
-        if (Game.Input.Keyboard.WasKeyPressed(Keys.F))
+        if (Game.WasInputPressed(Keys.F))
         {
             EndScene(new NonTitleScene(Game));
         }

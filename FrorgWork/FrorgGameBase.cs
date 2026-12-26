@@ -3,6 +3,7 @@ using FrorgWork.Graphics;
 using FrorgWork.Input;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 namespace FrorgWork;
 
@@ -21,12 +22,12 @@ public class FrorgGameBase : Game
     /// <summary>
     /// Gets a reference to the input management system.
     /// </summary>
-    public InputManager Input { get; private set; }
+    protected InputManager Input { get; private set; }
 
     /// <summary>
     /// Gets a reference to the audio control system.
     /// </summary>
-    public AudioController Audio { get; private set; }
+    protected AudioController Audio { get; private set; }
 
     /// <summary>
     /// Creates the game instance.
@@ -66,6 +67,36 @@ public class FrorgGameBase : Game
             CurrentScene = scene;
         }
     }
+
+    /// <summary>
+    /// Gets whether the specified key was just pressed on the current frame.
+    /// </summary>
+    /// <param name="key">Keyboard key to check.</param>
+    /// <returns>
+    /// True if <paramref name="key"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(Keys key) => Input.Keyboard.WasKeyPressed(key);
+
+    /// <summary>
+    /// Gets whether the specified gamepad button was just pressed on the current frame.
+    /// </summary>
+    /// <param name="button">Gamepad button to check.</param>
+    /// <returns>
+    /// True if <paramref name="button"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(Buttons button) => Input.GamePads[0].WasButtonPressed(button);
+
+    /// <summary>
+    /// Gets whether the specified mouse button was just pressed on the current frame.
+    /// </summary>
+    /// <param name="mouseButton">Mouse button to check.</param>
+    /// <returns>
+    /// True if <paramref name="mouseButton"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(MouseButtons mouseButton) => Input.Mouse.WasButtonPressed(mouseButton);
 
     protected override void LoadContent()
     {

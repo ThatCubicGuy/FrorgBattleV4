@@ -66,7 +66,7 @@ public class GamePadInfo(PlayerIndex playerIndex)
     /// </summary>
     /// <param name="button">The button to check.</param>
     /// <returns>true if the specified button was just pressed on the current frame; otherwise, false.</returns>
-    public bool WasButtonJustPressed(Buttons button)
+    public bool WasButtonPressed(Buttons button)
     {
         return this[button] is InputState.Pressed;
     }
@@ -76,7 +76,7 @@ public class GamePadInfo(PlayerIndex playerIndex)
     /// </summary>
     /// <param name="button">The button to check.</param>
     /// <returns>true if the specified button was just released on the current frame; otherwise, false.</returns>
-    public bool WasButtonJustReleased(Buttons button)
+    public bool WasButtonReleased(Buttons button)
     {
         return this[button] is InputState.Released;
     }

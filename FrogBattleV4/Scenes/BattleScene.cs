@@ -1,11 +1,10 @@
-using System;
 using System.Threading.Tasks;
 using FrogBattleV4.Core;
 using FrogBattleV4.Core.Calculation;
 using FrorgWork;
 using Microsoft.Xna.Framework;
 
-namespace FrogBattleV4.UI;
+namespace FrogBattleV4.Scenes;
 
 public class BattleScene(FrorgGameBase game, BattleManager battleManager) : GameScene(game)
 {
