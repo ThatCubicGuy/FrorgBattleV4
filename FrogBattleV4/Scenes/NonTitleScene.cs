@@ -28,8 +28,6 @@ public class NonTitleScene(FrorgGameBase game) : GameScene(game)
         {
             EndScene(new BattleSelectScene(Game));
         }
-
-        base.Update(gameTime);
     }
 
     public override void Draw(GameTime gameTime)
@@ -39,7 +37,6 @@ public class NonTitleScene(FrorgGameBase game) : GameScene(game)
         _spriteBatch.DrawString(Game.GameFont, "This is NOT the title screen!",
             Game.Window.ClientBounds.Size.ToVector2() * 0.5f, Color.White);
         _spriteBatch.End();
-        base.Draw(gameTime);
     }
 
     protected override void Dispose(bool disposing)

@@ -95,4 +95,9 @@ public class MouseInfo
     {
         return this[button] is InputState.Released;
     }
+
+    public bool IsButtonHeld(MouseButtons mouseButton)
+    {
+        return this[mouseButton] is InputState.Held;
+    }
 }

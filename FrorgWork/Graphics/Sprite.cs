@@ -93,15 +93,24 @@ public class Sprite
     public float Height => Region.Height * Scale.Y;
 
     /// <summary>
-    /// Gets the center of this sprite's bounds.
+    /// Gets the size in pixels of this sprite as a <see cref="Vector2"/>.
     /// </summary>
-    public Vector2 Center => new(Region.Width * 0.5f, Region.Height * 0.5f);
+    /// <remarks>
+    /// Size is calculated by multiplying the size of
+    /// the source texture region by the scale factor.
+    /// </remarks>
+    public Vector2 Size => new(Width, Height);
 
     /// <summary>
-    /// Sets the origin of this sprite to the center.
+    /// Gets the center of this sprite's bounds.
     /// </summary>
-    public void SetOriginToCenter()
+    public Vector2 Center => 0.5f * Size;
+
+    /// <summary>
+    /// Sets the origin of this sprite to its center.
+    /// </summary>
+    public void CenterOrigin()
     {
-        Origin = new Vector2(Region.Width, Region.Height) * 0.5f;
+        Origin = Center;
     }
 }

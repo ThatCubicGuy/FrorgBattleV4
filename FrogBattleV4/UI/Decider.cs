@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using FrogBattleV4.Core.Combat;
@@ -8,7 +9,7 @@ namespace FrogBattleV4.UI;
 
 public class Decider : IDecisionProvider
 {
-    private readonly TaskCompletionSource<TurnDecision> _selectionTcs = new();
+    [AllowNull] private TaskCompletionSource<TurnDecision> _selectionTcs;
 
     public event EventHandler<PlayerDecisionRequest>? Deciding;
 
@@ -23,18 +24,34 @@ public class Decider : IDecisionProvider
     /// <param name="decision">The decision. Can be a consumable or shard link decision.</param>
     public void Decide(TurnDecision decision)
     {
-        _selectionTcs.SetResult(decision);
+        try
+        {
+            _selectionTcs.SetResult(decision);
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new InvalidOperationException("Decision task was already completed.", exception)
+            {
+                Data =
+                {
+                    [string.Join('.', nameof(Decider), nameof(Decide), "Decision")] = decision,
+                    [string.Join('.', nameof(Decider), nameof(Decide), "CurrentRequest")] = CurrentRequest,
+                },
+            };
+        }
     }
 
     public Task<TurnDecision> GetSelectionAsync(PlayerDecisionRequest request, CancellationToken cancellationToken)
     {
         OnDeciding(request);
-        return _selectionTcs.Task;
+        return _selectionTcs.Task.WaitAsync(cancellationToken);
     }
 
     protected virtual void OnDeciding(PlayerDecisionRequest e)
     {
         CurrentRequest = e;
+        _selectionTcs = new TaskCompletionSource<TurnDecision>();
+        Console.Out.WriteLine($"Deciding for: {e.User}");
         Deciding?.Invoke(this, e);
     }
 }

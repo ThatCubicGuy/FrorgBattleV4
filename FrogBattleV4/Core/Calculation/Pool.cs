@@ -25,7 +25,7 @@ public sealed class Pool(double capacity) : IFormattable
         FormattableString formattable = char.ToUpperInvariant(format[0]) switch
         {
             'P' => $"{((float)Value / Capacity).ToString(format, formatProvider)}",
-            'R' => $"{Value}/{Capacity}",
+            'R' => $"{Value:F0}/{Capacity:F0}",
             _ => $"{nameof(Capacity)}: {Capacity}, {nameof(Value)}: {Value}",
         };
         return formattable.ToString(formatProvider);

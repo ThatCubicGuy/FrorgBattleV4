@@ -1,12 +1,11 @@
 ﻿#nullable disable
 using System;
+using System.IO;
 using FrogBattleV4.Core.Registries;
 using FrogBattleV4.Scenes;
 using FrogBattleV4.UI;
 using FrorgWork;
-using FrorgWork.Graphics;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Media;
 
 namespace FrogBattleV4;
@@ -22,8 +21,6 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
     public const string DefaultNamespace = "frorgbattle";
 
     private readonly Decider _battleDecider = new();
-    private Sprite _cell;
-    private AnimatedSprite _hover;
     private Vector2 _pos = Vector2.Zero;
 
     // Non-graphical resources and initialization
@@ -32,6 +29,9 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
         Console.Out.WriteLine("Starting FrorgBattle...");
         BuiltInRegistries.Initialize();
         RootRegistry.Instance.Freeze();
+
+        Localization.LoadTranslationFile(Path.Join(Content.RootDirectory, "lang", "en_us.json"));
+        Console.Out.WriteLine("Translation file loaded successfully.");
 
         base.Initialize();
     }
@@ -45,8 +45,8 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
         CurrentScene.Initialize();
         Components.Add(CurrentScene);
 
-        _cell = Atlas.CreateSprite("cell");
-        _hover = Atlas.CreateAnimatedSprite("hover");
+        Atlas.CreateSprite("cell");
+        Atlas.CreateAnimatedSprite("hover");
 
         // ReSharper disable once StringLiteralTypo
         var song = Content.Load<Song>("sounds/lexycat_lovewire-at-11pm");
@@ -57,33 +57,12 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
     protected override void Update(GameTime gameTime)
     {
         base.Update(gameTime);
-
-        _hover.Update(gameTime);
-        CheckKeyboardInput();
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        // GraphicsDevice.Clear(Color.MidnightBlue);
+        GraphicsDevice.Clear(Color.Purple);
 
-        SpriteBatch.Begin();
-
-        SpriteBatch.DrawString(GameFont, Window.ClientBounds.Size.ToString(), new Vector2(50, 50), Color.White);
-        SpriteBatch.DrawSprite(_cell, _pos);
-        SpriteBatch.DrawSprite(_hover, _pos with { X = _pos.X + _cell.Width + 10 });
-
-        SpriteBatch.End();
         base.Draw(gameTime);
-    }
-
-    private void CheckKeyboardInput()
-    {
-        var input = Input.Keyboard;
-        var speed = 4.0f;
-        if (input.IsKeyHeld(Keys.Space)) speed += 6.0f;
-        if (input.IsKeyHeld(Keys.W) || input.IsKeyHeld(Keys.Up)) _pos.Y -= speed;
-        if (input.IsKeyHeld(Keys.S) || input.IsKeyHeld(Keys.Down)) _pos.Y += speed;
-        if (input.IsKeyHeld(Keys.A) || input.IsKeyHeld(Keys.Left)) _pos.X -= speed;
-        if (input.IsKeyHeld(Keys.D) || input.IsKeyHeld(Keys.Right)) _pos.X += speed;
     }
 }

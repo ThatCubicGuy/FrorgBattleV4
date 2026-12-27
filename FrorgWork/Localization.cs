@@ -1,19 +1,19 @@
-#nullable enable
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
-namespace FrorgWork.Files;
+namespace FrorgWork;
 
 /// <summary>
 /// Provides localization through a JSON dictionary loaded from a file and supports formatting.
 /// </summary>
 public static class Localization
 {
-    private static Dictionary<string, string>? _translationFile;
+    [DisallowNull] private static Dictionary<string, string> _translationFile;
 
     /// <summary>
     /// Loads a JSON list of key-value pairs representing the translation map for use in game.

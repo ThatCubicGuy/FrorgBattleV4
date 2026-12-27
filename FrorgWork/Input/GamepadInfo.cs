@@ -80,4 +80,9 @@ public class GamePadInfo(PlayerIndex playerIndex)
     {
         return this[button] is InputState.Released;
     }
+
+    public bool IsButtonHeld(Buttons button)
+    {
+        return this[button] is InputState.Held;
+    }
 }

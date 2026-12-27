@@ -48,9 +48,9 @@ public sealed partial class BattleManager
             _scheduler.Schedule(turn);
         }
 
-        OnBattleStarted();
+        OnBattleStarted(new BattleStartedEventArgs { });
         IAction? previous = null;
-        while (!cancellationToken.IsCancellationRequested && _scheduler.MoveNext())
+        while (!cancellationToken.IsCancellationRequested && Teams.Count > 1 && _scheduler.MoveNext())
         {
             var env = GetEnvironment();
             var action = _scheduler.Current;
@@ -75,6 +75,8 @@ public sealed partial class BattleManager
 
             // Player decision happens here
             var decision = await action.GetDecisionAsync(env, cancellationToken);
+            await Console.Out.WriteLineAsync($"Entity {action.Actor} decided {decision.GetType().Name}",
+                cancellationToken);
 
             switch (decision)
             {
@@ -104,7 +106,29 @@ public sealed partial class BattleManager
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        OnBattleEnded();
+        try
+        {
+            OnBattleEnded(new BattleEndedEventArgs
+            {
+                Winner = Teams.Keys.Single(team => Teams[team].GetOnFieldMembers()
+                    .Any(entity => !Entities[entity].Downed)),
+            });
+        }
+        catch (InvalidOperationException exception)
+        {
+            // No element satisfies the condition in 'predicate'.
+            // -or-
+            // More than one element satisfies the condition in 'predicate'.
+            // -or-
+            // The source sequence is empty.
+            throw new InvalidOperationException("There was not a single team who won the battle.", exception)
+            {
+                Data =
+                {
+                    [string.Join('.', nameof(BattleManager), nameof(RunAsync), "TeamsDictionary")] = Teams,
+                },
+            };
+        }
     }
 
     /// <summary>
@@ -113,7 +137,7 @@ public sealed partial class BattleManager
     /// <returns>A new <see cref="BattleEnvironment"/> instance.</returns>
     public BattleEnvironment GetEnvironment()
     {
-        return new BattleEnvironment(Entities, Teams, [/*TODO*/]);
+        return new BattleEnvironment(Entities, Teams, [ /*TODO*/]);
     }
 
     private ScheduledTurn GetScheduledAction(EntityUid entity)

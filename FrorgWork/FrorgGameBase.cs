@@ -49,50 +49,26 @@ public class FrorgGameBase : Game
         };
 
         Window.Title = title;
-        Content.RootDirectory = "Content";
+        Content.RootDirectory = "assets";
         IsMouseVisible = true;
-        Input = new InputManager();
-        Audio = new AudioController();
     }
 
-    /// <summary>
-    /// Gets whether the specified key was just pressed on the current frame.
-    /// </summary>
-    /// <param name="key">Keyboard key to check.</param>
-    /// <returns>
-    /// True if <paramref name="key"/> is pressed on the current
-    /// frame and released on the previous, false otherwise.
-    /// </returns>
-    public bool WasInputPressed(Keys key) => Input.Keyboard.WasKeyPressed(key);
+    protected override void Initialize()
+    {
+        Input = new InputManager();
+        Audio = new AudioController();
 
-    /// <summary>
-    /// Gets whether the specified gamepad button was just pressed on the current frame.
-    /// </summary>
-    /// <param name="button">Gamepad button to check.</param>
-    /// <returns>
-    /// True if <paramref name="button"/> is pressed on the current
-    /// frame and released on the previous, false otherwise.
-    /// </returns>
-    public bool WasInputPressed(Buttons button) => Input.GamePads[0].WasButtonPressed(button);
-
-    /// <summary>
-    /// Gets whether the specified mouse button was just pressed on the current frame.
-    /// </summary>
-    /// <param name="mouseButton">Mouse button to check.</param>
-    /// <returns>
-    /// True if <paramref name="mouseButton"/> is pressed on the current
-    /// frame and released on the previous, false otherwise.
-    /// </returns>
-    public bool WasInputPressed(MouseButtons mouseButton) => Input.Mouse.WasButtonPressed(mouseButton);
+        base.Initialize();
+    }
 
     protected override void LoadContent()
     {
+        base.LoadContent();
+
         SpriteBatch = new SpriteBatch(GraphicsDevice);
         GameFont = Content.Load<SpriteFont>("fonts/default");
         Atlas = TextureAtlas.FromFile(Content, "tags/spritesheet.xml");
         System.Console.Out.WriteLine("Successfully loaded spritesheet.");
-
-        base.LoadContent();
     }
 
     protected override void UnloadContent()
@@ -133,4 +109,64 @@ public class FrorgGameBase : Game
 
         base.Dispose(disposing);
     }
+
+    /// <summary>
+    /// Gets whether the specified key was just pressed on the current frame.
+    /// </summary>
+    /// <param name="key">Keyboard key to check.</param>
+    /// <returns>
+    /// True if <paramref name="key"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(Keys key) => Input.Keyboard.WasKeyPressed(key);
+
+    /// <summary>
+    /// Gets whether the specified gamepad button was just pressed on the current frame.
+    /// </summary>
+    /// <param name="button">Gamepad button to check.</param>
+    /// <returns>
+    /// True if <paramref name="button"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(Buttons button) => Input.GamePads[0].WasButtonPressed(button);
+
+    /// <summary>
+    /// Gets whether the specified mouse button was just pressed on the current frame.
+    /// </summary>
+    /// <param name="mouseButton">Mouse button to check.</param>
+    /// <returns>
+    /// True if <paramref name="mouseButton"/> is pressed on the current
+    /// frame and released on the previous, false otherwise.
+    /// </returns>
+    public bool WasInputPressed(MouseButtons mouseButton) => Input.Mouse.WasButtonPressed(mouseButton);
+
+    /// <summary>
+    /// Gets whether the specified key has been held for two frames or more.
+    /// </summary>
+    /// <param name="key">Keyboard key to check.</param>
+    /// <returns>
+    /// True if <paramref name="key"/> is pressed both on
+    /// the current frame and on the previous, false otherwise.
+    /// </returns>
+    public bool IsInputHeld(Keys key) => Input.Keyboard.IsKeyHeld(key);
+
+    /// <summary>
+    /// Gets whether the specified gamepad button has been held for two frames or more.
+    /// </summary>
+    /// <param name="button">Gamepad button to check.</param>
+    /// <returns>
+    /// True if <paramref name="button"/> is pressed both on
+    /// the current frame and on the previous, false otherwise.
+    /// </returns>
+    public bool IsInputHeld(Buttons button) => Input.GamePads[0].IsButtonHeld(button);
+
+    /// <summary>
+    /// Gets whether the specified mouse button has been held for two frames or more.
+    /// </summary>
+    /// <param name="mouseButton">Mouse button to check.</param>
+    /// <returns>
+    /// True if <paramref name="mouseButton"/> is pressed both on
+    /// the current frame and on the previous, false otherwise.
+    /// </returns>
+    public bool IsInputHeld(MouseButtons mouseButton) => Input.Mouse.IsButtonHeld(mouseButton);
 }

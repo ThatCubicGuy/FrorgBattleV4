@@ -5,7 +5,7 @@ using FrogBattleV4.Core.Combat;
 namespace FrogBattleV4.Core.Decisions;
 
 /// <summary>
-/// Represents an object that can resolve a player decision request.
+/// Represents an object that can resolve player decision requests.
 /// </summary>
 public interface IDecisionProvider
 {

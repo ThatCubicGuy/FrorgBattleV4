@@ -6,7 +6,7 @@
       "formula": {
         "type": "flat",
         "amount": 150,
-        "rank_falloff": 0.1
+        "rank_falloff": 0.3
       },
       "metadata": {
         "type": "bullet",
@@ -33,6 +33,5 @@
         "final_add_value": 0
       }
     }
-  ],
-  "requirements": []
+  ]
 }

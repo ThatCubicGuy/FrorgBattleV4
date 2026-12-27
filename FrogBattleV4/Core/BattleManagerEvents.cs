@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using FrogBattleV4.Core.Calculation;
-using FrogBattleV4.Core.Combat;
 using FrogBattleV4.Core.Modifiers.StatusEffects;
 
 namespace FrogBattleV4.Core;
@@ -10,37 +9,90 @@ namespace FrogBattleV4.Core;
 
 public sealed partial class BattleManager
 {
-    public event EventHandler? BattleStarted;
-    public event EventHandler? BattleEnded;
-    public event EventHandler<TurnEventArgs>? TurnStarted; 
-    // the target took damage from the sender
-    public event EventHandler<DamageTakenEventArgs>? DamageTaken;
-    // the target received healing from the sender
-    public event EventHandler<HealingReceivedEventArgs>? HealingReceived;
-    // the target was downed by an attack from the sender
-    public event EventHandler<EntityDownedEventArgs>? EntityDowned;
-    public event EventHandler<EntityRevivedEventArgs>? EntityRevived;
-    // the sender mutated the pool of the target
-    public event EventHandler<PoolMutatedEventArgs>? PoolMutated;
-    // the sender applied an effect to the target
-    public event EventHandler<EffectAppliedEventArgs>? EffectApplied;
-    // the sender removed an effect from the target
-    public event EventHandler<EffectRemovedEventArgs>? EffectRemoved; 
-    // the target resisted an effect from the sender
-    public event EventHandler<EffectResistedEventArgs>? EffectResisted;
-    // the sender advanced the turn of the target
-    public event EventHandler<TurnAdvancedEventArgs>? TurnAdvanced;
-    // the sender queued a turn for the target
-    public event EventHandler<ActionEnqueuedEventArgs>? ActionEnqueued;
+    /// <summary>
+    /// Raised when the battle starts.
+    /// </summary>
+    public event EventHandler<BattleStartedEventArgs>? BattleStarted;
 
-    private void OnBattleStarted()
+    /// <summary>
+    /// Raised when the battle ends, providing information about the winning team.
+    /// </summary>
+    public event EventHandler<BattleEndedEventArgs>? BattleEnded;
+
+    /// <summary>
+    /// Raised when a turn begins.
+    /// </summary>
+    public event EventHandler<TurnEventArgs>? TurnStarted;
+
+    /// <summary>
+    /// Raised when an entity takes damage.
+    /// </summary>
+    /// <remarks>Sender deals damage to Target.</remarks>
+    public event EventHandler<DamageTakenEventArgs>? DamageTaken; // by: Target
+
+    /// <summary>
+    /// Raised when an entity receives healing.
+    /// </summary>
+    /// <remarks>Sender heals Target.</remarks>
+    public event EventHandler<HealingReceivedEventArgs>? HealingReceived; // by: Target
+
+    /// <summary>
+    /// Raised when an entity's HP is reduced to 0.
+    /// </summary>
+    /// <remarks>Sender downs Target.</remarks>
+    public event EventHandler<EntityDownedEventArgs>? EntityDowned; // by: Sender
+
+    /// <summary>
+    /// Raised when an entity's HP is restored from 0.
+    /// </summary>
+    /// <remarks>Sender revives Target.</remarks>
+    public event EventHandler<EntityRevivedEventArgs>? EntityRevived; // by: Sender
+
+    // the sender mutated the pool of the target
+    /// <summary>
+    /// Raised when a resource owned by an entity is modified in any way.
+    /// </summary>
+    /// <remarks>Sender mutates a pool of Target.</remarks>
+    public event EventHandler<PoolMutatedEventArgs>? PoolMutated; // by: Sender
+
+    /// <summary>
+    /// Raised when an entity has an effect applied to themself.
+    /// </summary>
+    /// <remarks>Sender applies an effect to Target.</remarks>
+    public event EventHandler<EffectAppliedEventArgs>? EffectApplied; // by: Sender
+
+    /// <summary>
+    /// Raised when an entity has an effect removed from themself.
+    /// </summary>
+    /// <remarks>Sender removes an effect from Target.</remarks>
+    public event EventHandler<EffectRemovedEventArgs>? EffectRemoved; // by: Sender
+
+    /// <summary>
+    /// Raised when an entity resists an effect being applied to themself.
+    /// </summary>
+    /// <remarks>Sender tries to apply an effect to Target.</remarks>
+    public event EventHandler<EffectResistedEventArgs>? EffectResisted; // by: Target
+
+    /// <summary>
+    /// Raised when an entity has their turn advanced in the action order.
+    /// </summary>
+    /// <remarks>Sender advances the turn of Target.</remarks>
+    public event EventHandler<TurnAdvancedEventArgs>? TurnAdvanced; // by: Sender
+
+    /// <summary>
+    /// Raised when an entity has a turn enqueued in the action order.
+    /// </summary>
+    /// <remarks>Sender enqueues a turn for Target. Usually the same entity.</remarks>
+    public event EventHandler<ActionEnqueuedEventArgs>? ActionEnqueued; // by: Sender
+
+    private void OnBattleStarted(BattleStartedEventArgs e)
     {
-        BattleStarted?.Invoke(this, EventArgs.Empty);
+        BattleStarted?.Invoke(this, e);
     }
 
-    private void OnBattleEnded()
+    private void OnBattleEnded(BattleEndedEventArgs e)
     {
-        BattleEnded?.Invoke(this, EventArgs.Empty);
+        BattleEnded?.Invoke(this, e);
     }
 
     private void OnTurnStarted(TurnEventArgs e)
@@ -109,6 +161,16 @@ public sealed partial class BattleManager
     {
         ActionEnqueued?.Invoke(this, e);
     }
+}
+
+public class BattleStartedEventArgs : EventArgs
+{
+    // Nothing for now?
+}
+
+public class BattleEndedEventArgs : EventArgs
+{
+    public required TeamUid Winner { get; init; }
 }
 
 public class TurnEventArgs : EventArgs

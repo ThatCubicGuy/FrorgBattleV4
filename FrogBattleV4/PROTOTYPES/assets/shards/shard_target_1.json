@@ -1,8 +1,8 @@
 {
   "type": "target",
   "targeting": {
-    "type": "area_of_effect",
+    "type": "blast",
+    "radius": 1,
     "penalty": 1
-  },
-  "requirements": []
+  }
 }

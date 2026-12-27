@@ -101,6 +101,7 @@ public abstract class GameScene : DrawableGameComponent
     /// <summary>
     /// Initializes this game scene.
     /// </summary>
+    /// <remarks>Calls <see cref="LoadContent()"/>.</remarks>
     public override void Initialize()
     {
         Console.Out.WriteLine($"Initializing {GetType().Name}...");
@@ -110,6 +111,7 @@ public abstract class GameScene : DrawableGameComponent
     /// <summary>
     /// Loads necessary content for this game scene.
     /// </summary>
+    /// <remarks>Place a call to base.LoadContent() before custom loading logic in implementing members.</remarks>
     protected override void LoadContent()
     {
         Console.Out.WriteLine($"Loading {GetType().Name}...");
@@ -119,11 +121,15 @@ public abstract class GameScene : DrawableGameComponent
     /// <summary>
     /// Unloads content used by this game scene.
     /// </summary>
+    /// <remarks>Place a call to base.UnloadContent() after custom unloading logic in implementing members.</remarks>
     protected override void UnloadContent()
     {
         Console.Out.WriteLine($"Unloading {GetType().Name}...");
         Content.Unload();
     }
+
+    public abstract override void Update(GameTime gameTime);
+    public abstract override void Draw(GameTime gameTime);
 
     /// <summary>
     /// Shuts down this game scene.

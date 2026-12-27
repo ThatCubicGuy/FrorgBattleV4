@@ -1,33 +1,61 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
-using System.Threading.Tasks;
-using FrorgWork.Input;
+using FrorgWork.Graphics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
-namespace FrorgWork.Graphics;
+namespace FrorgWork.Menus;
 
 /// <summary>
 /// A selectable menu containing cells of identical size, arranged in a rectangular grid.
 /// </summary>
-[Experimental("FRORG002", Message = "Menus are currently being worked on and are subject to full reworks.")]
 public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, IEnumerable<TItems> items)
     : DrawableGameComponent(game)
 {
     private readonly SpriteFont _font = game.GameFont;
     private readonly ImmutableArray<TItems> _items = [.. items];
     private readonly List<TItems> _selectedItems = [];
-    private readonly TaskCompletionSource<ImmutableArray<TItems>> _allSelectionsTcs = new();
-    private TaskCompletionSource<TItems> _nextSelectionTcs = new();
 
-    private readonly Sprite _cursor = game.Atlas.GetRegion("cursor").ToSprite();
-    private readonly Sprite _cell = game.Atlas.GetRegion("cell").ToSprite();
+    private Sprite _cursor;
+    private Sprite _cell;
     private SpriteBatch _spriteBatch;
     private Point _location;
 
-    public bool Focused { get; set; }
+    public event EventHandler LostFocus;
+    public event EventHandler<TItems> Selected;
+    public event EventHandler<ImmutableArray<TItems>> SelectionFinished;
+
+    public bool Focused
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            if (!field)
+            {
+                LostFocus?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The distance in pixels between each row of cells in the menu.
+    /// </summary>
+    public int RowOffset { get; set; }
+
+    /// <summary>
+    /// The distance in pixels between each column of cells in the menu.
+    /// </summary>
+    public int ColumnOffset { get; set; }
+
+    /// <summary>
+    /// Gets the size of the borders between each cell of the menu.
+    /// </summary>
+    public Point Margin => new(ColumnOffset, RowOffset);
+
     public int CurrentIndex => SelectedRow * Columns + SelectedColumn;
 
     public int SelectedRow
@@ -45,46 +73,6 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     public int Rows { get; } = rows;
     public int Columns { get; } = columns;
 
-    public Task<TItems> WaitNextSelection() => _nextSelectionTcs.Task;
-    public Task<ImmutableArray<TItems>> WaitAllSelections() => _allSelectionsTcs.Task;
-
-    public void HandleInput(InputAction inputAction)
-    {
-        if (!Focused) return;
-        switch (inputAction)
-        {
-            case InputAction.Confirm:
-                OnSelected();
-                break;
-            case InputAction.Cancel:
-                Focused = false;
-                OnSelectionFinished();
-                break;
-            case InputAction.Up:
-                SelectedRow -= 1;
-                break;
-            case InputAction.Down:
-                SelectedRow += 1;
-                break;
-            case InputAction.Left:
-                SelectedColumn -= 1;
-                break;
-            case InputAction.Right:
-                SelectedColumn += 1;
-                break;
-            case InputAction.Pause:
-                Focused = false;
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(inputAction), inputAction, null);
-        }
-
-        if (CurrentIndex >= _items.Length)
-        {
-            SelectedColumn = _items.Length % Columns - 1;
-        }
-    }
-
     /// <summary>
     /// Moves the menu to the specified location.
     /// Returns this instance for fluent initialization.
@@ -97,6 +85,16 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
         return this;
     }
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        _cell = game.Atlas.GetRegion("cell").ToSprite();
+        _cursor = game.Atlas.GetAnimation("hover").ToAnimatedSprite();
+        _cell.Scale *= 2;
+        _cursor.Scale *= 2;
+        Focused = true;
+    }
+
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
@@ -107,34 +105,27 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
     {
         base.Update(gameTime);
 
-        foreach (var action in Enum.GetValues<InputAction>())
-        {
-            if (GameInput.GetState()[action] == InputState.Pressed)
-            {
-                HandleInput(action);
-            }
-        }
+        HandleKeyboardInput();
     }
 
     public override void Draw(GameTime gameTime)
     {
         _spriteBatch.Begin();
 
-        for (var i = 0; i < _items.Length; i++)
+        for (int i = 0; i < _items.Length; i++)
         {
-            var text = _items[i].ToString();
-            var size = _font.MeasureString(text);
             // Compute the position of the sprite based on the current index
             // MenuLocation + (TextureSize * (Column, Row))
-            var position = (_location + _cell.Region.Size * TableCoords(i)).ToVector2();
+            var position = (_location + (_cell.Size.ToPoint() + Margin) * TableCoords(i)).ToVector2();
             _spriteBatch.DrawSprite(i == CurrentIndex
                     ? _cursor
                     : _cell,
                 position);
+            var text = Localization.GetTranslation(_items[i].ToString());
+            var size = _font.MeasureString(text);
             _spriteBatch.DrawString(_font,
-                _items[i]
-                    .ToString(),
-                position,
+                text,
+                position + _cell.Size / 2,
                 Color.Black,
                 0.0f,
                 _cell.Center,
@@ -142,6 +133,14 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
                 SpriteEffects.None,
                 0.0f);
         }
+
+        _cell.Color = Color.DimGray;
+        for (int i = _items.Length; i < Rows * Columns; i++)
+        {
+            var position = (_location + (_cell.Size.ToPoint() + Margin) * TableCoords(i)).ToVector2();
+            _spriteBatch.DrawSprite(_cell, position);
+        }
+        _cell.Color = Color.White;
 
         _spriteBatch.End();
 
@@ -158,20 +157,58 @@ public class RectangularMenu<TItems>(FrorgGameBase game, int rows, int columns, 
         base.Dispose(disposing);
     }
 
-    private Point TableCoords(int index) => new(index % Columns, index / Columns);
-
-    private void OnSelected()
+    private void HandleKeyboardInput()
     {
-        var item = _items[CurrentIndex];
-        _selectedItems.Add(item);
-        _nextSelectionTcs.SetResult(item);
-        _nextSelectionTcs = new TaskCompletionSource<TItems>();
+        if (!Focused) return;
+        bool[] pressed =
+        [
+            game.WasInputPressed(Keys.Z),
+            game.WasInputPressed(Keys.X),
+            game.WasInputPressed(Keys.Up),
+            game.WasInputPressed(Keys.Down),
+            game.WasInputPressed(Keys.Left),
+            game.WasInputPressed(Keys.Right),
+        ];
+        switch (pressed)
+        {
+            case [true, ..]: // Confirm (Z)
+                OnSelected(_items[CurrentIndex]);
+                break;
+            case [_, true, ..]: // Cancel (X)
+                Focused = false;
+                OnSelectionFinished([.. _selectedItems]);
+                break;
+            case [_, _, var up, var down, _, _] when up != down:
+                if (up) SelectedRow -= 1;
+                else SelectedRow += 1;
+                break;
+            case [.., var left, var right] when left != right:
+                if (left) SelectedColumn -= 1;
+                else SelectedColumn += 1;
+                break;
+        }
+
+        if (CurrentIndex >= _items.Length)
+        {
+            SelectedColumn = _items.Length % Columns - 1;
+            SelectedRow = _items.Length / Rows;
+        }
     }
 
-    private void OnSelectionFinished()
+    private Point TableCoords(int index) => new(index % Columns, index / Columns);
+
+    private void OnSelected(TItems item)
+    {
+        Console.Out.WriteLine($"Selected: {item} at {TableCoords(CurrentIndex)}");
+        _selectedItems.Add(item);
+        Selected?.Invoke(this, item);
+    }
+
+    private void OnSelectionFinished(ImmutableArray<TItems> items)
     {
         Focused = false;
-        OnSelected();
-        _allSelectionsTcs.SetResult([.. _selectedItems]);
+        OnSelected(items[^1]);
+        Console.Out.WriteLine("Finished selection");
+        SelectionFinished?.Invoke(this, items);
     }
 }
