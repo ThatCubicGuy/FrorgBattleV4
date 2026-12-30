@@ -5,8 +5,6 @@ using FrogBattleV4.Core.Modifiers.StatusEffects;
 
 namespace FrogBattleV4.Core;
 
-// Note: There are some inconsistencies in event naming relating to who is the subject
-
 public sealed partial class BattleManager
 {
     /// <summary>
@@ -128,7 +126,7 @@ public sealed partial class BattleManager
     private void OnEntityRevived(EntityRevivedEventArgs e)
     {
         // Reschedule the revived entity's actions
-        _scheduler.Schedule(GetScheduledAction(e.Target));
+        _scheduler.Schedule(GetScheduledTurn(e.Target));
         EntityRevived?.Invoke(this, e);
     }
 
@@ -163,10 +161,7 @@ public sealed partial class BattleManager
     }
 }
 
-public class BattleStartedEventArgs : EventArgs
-{
-    // Nothing for now?
-}
+public class BattleStartedEventArgs : EventArgs;
 
 public class BattleEndedEventArgs : EventArgs
 {
@@ -178,7 +173,7 @@ public class TurnEventArgs : EventArgs
     public required EntityUid Actor { get; init; }
 }
 
-public class DamageTakenEventArgs : BattleCommandEventArgs, IDeltaEventArgs
+public class DamageTakenEventArgs : CommandEventArgs, IDeltaEventArgs
 {
     public required double Amount { get; init; }
     public required DamageMetadata Metadata { get; init; }
@@ -186,18 +181,18 @@ public class DamageTakenEventArgs : BattleCommandEventArgs, IDeltaEventArgs
     double IDeltaEventArgs.Delta => Amount;
 }
 
-public class HealingReceivedEventArgs : BattleCommandEventArgs, IDeltaEventArgs
+public class HealingReceivedEventArgs : CommandEventArgs, IDeltaEventArgs
 {
     public required double Amount { get; init; }
     public required HealFlags Flags { get; init; }
     double IDeltaEventArgs.Delta => Amount;
 }
 
-public class EntityDownedEventArgs : BattleCommandEventArgs;
+public class EntityDownedEventArgs : CommandEventArgs;
 
-public class EntityRevivedEventArgs : BattleCommandEventArgs;
+public class EntityRevivedEventArgs : CommandEventArgs;
 
-public class PoolMutatedEventArgs : BattleCommandEventArgs, IDeltaEventArgs
+public class PoolMutatedEventArgs : CommandEventArgs, IDeltaEventArgs
 {
     public required PoolName Pool { get; init; }
     public required double OldValue { get; init; }
@@ -205,7 +200,7 @@ public class PoolMutatedEventArgs : BattleCommandEventArgs, IDeltaEventArgs
     public double Delta => NewValue - OldValue;
 }
 
-public class EffectAppliedEventArgs : BattleCommandEventArgs
+public class EffectAppliedEventArgs : CommandEventArgs
 {
     public required StatusEffectId EffectId { get; init; }
     public required StatusEffectType EffectType { get; init; }
@@ -213,21 +208,21 @@ public class EffectAppliedEventArgs : BattleCommandEventArgs
     public required int Stacks { get; init; }
 }
 
-public class EffectRemovedEventArgs : BattleCommandEventArgs
+public class EffectRemovedEventArgs : CommandEventArgs
 {
     public required StatusEffectId EffectId { get; init; }
     public required int TurnsLeft { get; init; }
     public required int Stacks { get; init; }
 }
 
-public class EffectResistedEventArgs : BattleCommandEventArgs
+public class EffectResistedEventArgs : CommandEventArgs
 {
     public required StatusEffectId EffectId { get; init; }
 }
 
-public class TurnAdvancedEventArgs : BattleCommandEventArgs
+public class TurnAdvancedEventArgs : CommandEventArgs
 {
     public required double AdvanceAmount { get; init; }
 }
 
-public class ActionEnqueuedEventArgs : BattleCommandEventArgs;
+public class ActionEnqueuedEventArgs : CommandEventArgs;

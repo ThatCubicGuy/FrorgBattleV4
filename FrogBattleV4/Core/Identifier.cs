@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace FrogBattleV4.Core;
 
@@ -11,11 +10,11 @@ namespace FrogBattleV4.Core;
 public readonly record struct Identifier(string Namespace, string Path) : IFormattable
 {
     /// <summary>
-    /// Converts this instance of <see cref="Identifier"/> to string
-    /// using a "namespace:path" format.
+    /// Converts this instance of <see cref="Identifier"/>
+    /// to string using a "namespace:path" format.
     /// </summary>
-    /// <returns></returns>
-    public override string ToString() => ToString("G", CultureInfo.InvariantCulture);
+    /// <returns><c>$"{Namespace}:{Path}"</c>.</returns>
+    public override string ToString() => $"{Namespace}:{Path}";
 
     public string ToString(string? format, IFormatProvider? formatProvider = null)
     {
@@ -23,6 +22,7 @@ public readonly record struct Identifier(string Namespace, string Path) : IForma
         {
             "P" => $"{Path}",
             "N" => $"{Namespace}",
+            "D" => $"{Namespace}.{Path}",
             "G" or null => $"{Namespace}:{Path}",
             _ => throw new FormatException("Unknown format string: " + format),
         };

@@ -3,6 +3,11 @@ using FrogBattleV4.JsonDeserialization;
 
 namespace FrogBattleV4.Core.Calculation;
 
+/// <summary>
+/// Represents an identifier for a resource pool.
+/// </summary>
+/// <param name="Identifier">The identifier to wrap.</param>
+/// <completionlist cref="PoolName"/>
 [JsonConverter(typeof(ExpandableEnumConverter<PoolName>))]
 public readonly record struct PoolName(string Identifier) : IExpandableEnum
 {

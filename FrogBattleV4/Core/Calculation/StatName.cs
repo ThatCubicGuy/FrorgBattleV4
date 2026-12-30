@@ -3,6 +3,11 @@ using FrogBattleV4.JsonDeserialization;
 
 namespace FrogBattleV4.Core.Calculation;
 
+/// <summary>
+/// Represents an identifier for a stat.
+/// </summary>
+/// <param name="Identifier">The identifier to wrap.</param>
+/// <completionlist cref="StatName"/>
 [JsonConverter(typeof(ExpandableEnumConverter<StatName>))]
 public readonly record struct StatName(string Identifier) : IExpandableEnum
 {

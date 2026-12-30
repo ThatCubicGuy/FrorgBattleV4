@@ -5,7 +5,7 @@ namespace FrogBattleV4.Core.Abilities;
 
 public sealed class CommandBuilder
 {
-    private readonly List<BattleCommand> _commandBuffer = new(16);
+    private readonly List<BattleCommand> _commandBuffer = [];
 
     public void Emit(BattleCommand command)
     {
@@ -19,7 +19,7 @@ public sealed class CommandBuilder
     /// <param name="visitor">Command visitor to accept.</param>
     public void Flush(ICommandVisitor visitor)
     {
-        // Prevent InvalidOperationExceptions during runtime if commands get added while flushing
+        // Prevent InvalidOperationExceptions at runtime if commands get added while flushing
         var commands = _commandBuffer.ToArray();
         _commandBuffer.Clear();
 
@@ -29,7 +29,7 @@ public sealed class CommandBuilder
             {
                 command.Accept(visitor);
             }
-            catch (BattleManager.EntityDownedException e)
+            catch (EntityDownedException e)
             {
                 Logger.WriteLog(e.Message + $" ({e.Entity})");
             }

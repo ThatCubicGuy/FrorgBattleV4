@@ -46,6 +46,7 @@ public sealed partial class BattleManager
         {
             var (actor, target) = command.Relation;
             EnsureLiving(actor);
+            var wasDowned = IsDowned(target);
             var healData = command.Flags;
             var healing = command.Amount;
 
@@ -58,6 +59,15 @@ public sealed partial class BattleManager
                 Amount = healing,
                 Flags = healData,
             });
+
+            if (wasDowned && !IsDowned(target))
+            {
+                manager.OnEntityRevived(new EntityRevivedEventArgs
+                {
+                    Sender = actor,
+                    Target = target,
+                });
+            }
         }
 
         public void Visit(MutateCommand command)
@@ -97,12 +107,11 @@ public sealed partial class BattleManager
 
             var definition = BuiltInRegistries.StatusEffectRegistry[data.Effect];
 
-            manager.Entities[target].AddStatusEffect(new StatusEffectInstance
+            manager.Entities[target].AddStatusEffect(new StatusEffectInstance(definition)
             {
                 Applicant = actor,
                 Holder = target,
                 Id = data.Effect,
-                Definition = definition,
                 Stacks = data.AddedStacks,
                 Turns = data.InitialTurns,
             });
@@ -126,7 +135,7 @@ public sealed partial class BattleManager
 
             var effectsToRemove = manager.Entities[target].ActiveEffects
                 .Where(effect => data.Predicate.Evaluate(effect) &&
-                                 !effect.Definition.Properties.HasFlag(StatusEffectFlags.Unremovable))
+                                 !effect.HasProperty(StatusEffectFlags.Unremovable))
                 .Take(data.AmountToRemove)
                 // Use ToArray() to avoid CollectionChanged exceptions at runtime
                 .ToArray();
@@ -134,7 +143,7 @@ public sealed partial class BattleManager
             foreach (var instance in effectsToRemove)
             {
                 if (!manager.Entities[target].TryGetStatusEffect(instance.Id, out var effect)) continue;
-                if (instance.Definition.Properties.HasFlag(StatusEffectFlags.RemoveStack))
+                if (instance.HasProperty(StatusEffectFlags.RemoveStack))
                 {
                     effect.Stacks -= data.RemovedStacks;
                 }
@@ -183,26 +192,20 @@ public sealed partial class BattleManager
             });
         }
 
-        private void EnsureLiving(params EntityUid?[] entities)
+        private void EnsureLiving(params EntityUid[] entities)
         {
-            var entity = entities.FirstOrDefault(IsDowned);
-            if (entity.HasValue)
+            if (entities.Any(IsDowned))
             {
-                throw new EntityDownedException(entity.Value);
+                throw new EntityDownedException(entities.First(IsDowned));
             }
         }
 
-        private bool IsDowned(EntityUid? entity)
-        {
-            return entity.HasValue
-                ? manager.Entities[entity.Value].Downed
-                : throw new InvalidOperationException("The given entity cannot be null.");
-        }
+        private bool IsDowned(EntityUid entity) => manager.Entities[entity].Downed;
     }
+}
 
-    public class EntityDownedException(EntityUid entity)
-        : ApplicationException("The given entity is downed and cannot be revived.")
-    {
-        public EntityUid Entity { get; } = entity;
-    }
+public class EntityDownedException(EntityUid entity)
+    : ApplicationException("The given entity is downed and cannot be revived.")
+{
+    public EntityUid Entity { get; } = entity;
 }

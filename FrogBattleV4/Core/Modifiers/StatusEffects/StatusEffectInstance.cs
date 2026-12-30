@@ -6,16 +6,18 @@ using FrogBattleV4.Core.Combat;
 
 namespace FrogBattleV4.Core.Modifiers.StatusEffects;
 
-public class StatusEffectInstance : IModifierProvider
+public class StatusEffectInstance(StatusEffect definition) : IModifierProvider
 {
     private bool _justAdded = true;
     public required StatusEffectId Id { get; init; }
-    public required StatusEffect Definition { get; init; }
     public required EntityUid Applicant { get; init; }
     public required EntityUid Holder { get; init; }
+    public StatusEffectType Type { get; } = definition.Type;
+    public StatusEffectFlags Flags { get; } = definition.Properties;
+    public StatusEffect Definition { get; } = definition;
 
-    public bool IsBuff => Definition.Type == StatusEffectType.Buff;
-    public bool IsDebuff => Definition.Type == StatusEffectType.Debuff;
+    public bool IsBuff => Type is StatusEffectType.Buff;
+    public bool IsDebuff => Type is StatusEffectType.Debuff;
 
     public int Turns
     {
@@ -32,7 +34,7 @@ public class StatusEffectInstance : IModifierProvider
     }
 
     [Pure]
-    public bool ShouldRemove() => Stacks <= 0 || (Turns <= 0 && !Definition.Properties.HasFlag(StatusEffectFlags.Infinite));
+    public bool ShouldRemove() => Stacks <= 0 || (Turns <= 0 && !HasProperty(StatusEffectFlags.Infinite));
 
     public void OnTick(TurnMoment moment, BattleEnvironment env, CommandBuilder builder)
     {
@@ -47,7 +49,7 @@ public class StatusEffectInstance : IModifierProvider
             return;
         }
 
-        if (moment == (Definition.Properties.HasFlag(StatusEffectFlags.StartTick) ? TurnMoment.Start : TurnMoment.End))
+        if (moment == (HasProperty(StatusEffectFlags.StartTick) ? TurnMoment.Start : TurnMoment.End))
         {
             Turns -= 1;
         }
@@ -58,4 +60,12 @@ public class StatusEffectInstance : IModifierProvider
     {
         return Definition.Modifiers.GetContributingModifiers(query, env, ctx) * Stacks;
     }
+
+    [Pure]
+    public bool HasProperty(StatusEffectFlags flag)
+    {
+        return Flags.HasFlag(flag);
+    }
+
+    public override string ToString() => $"[{Id.Value.Path} x{Stacks} ({Turns})]";
 }

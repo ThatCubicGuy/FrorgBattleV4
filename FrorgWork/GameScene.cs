@@ -114,7 +114,6 @@ public abstract class GameScene : DrawableGameComponent
     /// <remarks>Place a call to base.LoadContent() before custom loading logic in implementing members.</remarks>
     protected override void LoadContent()
     {
-        Console.Out.WriteLine($"Loading {GetType().Name}...");
         SpriteBatch = new SpriteBatch(GraphicsDevice);
     }
 
@@ -124,7 +123,6 @@ public abstract class GameScene : DrawableGameComponent
     /// <remarks>Place a call to base.UnloadContent() after custom unloading logic in implementing members.</remarks>
     protected override void UnloadContent()
     {
-        Console.Out.WriteLine($"Unloading {GetType().Name}...");
         Content.Unload();
     }
 
@@ -144,6 +142,5 @@ public abstract class GameScene : DrawableGameComponent
         }
 
         IsDisposed = true;
-        Console.Out.WriteLine($"Disposed {GetType().Name}? {disposing}");
     }
 }

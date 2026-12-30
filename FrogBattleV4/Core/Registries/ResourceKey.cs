@@ -1,3 +1,5 @@
+using System;
+
 namespace FrogBattleV4.Core.Registries;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace FrogBattleV4.Core.Registries;
 /// <param name="Registry">Identifier of the registry that this key belongs to.</param>
 /// <param name="Entry">Namespaced identifier for this key.</param>
 /// <typeparam name="T">Type of the item that this key references.</typeparam>
-public record ResourceKey<T>(Identifier Registry, Identifier Entry) where T : notnull
+public sealed record ResourceKey<T>(Identifier Registry, Identifier Entry) : IFormattable where T : notnull
 {
     /// <summary>
     /// Gets the root ResourceKey associated with the registry containing this entry.
@@ -30,6 +32,24 @@ public record ResourceKey<T>(Identifier Registry, Identifier Entry) where T : no
     /// <returns>A string representation of this ResourceKey.</returns>
     [System.Diagnostics.Contracts.Pure]
     public override string ToString() => $"{Registry}/{Entry}";
+
+    /// <summary>
+    /// Allows simple formatting of this resource key into a localizable format.
+    /// </summary>
+    /// <param name="format">One of <c>L</c>, <c>G</c>. Default is <c>G</c>.</param>
+    /// <param name="formatProvider">An object that can provide formatting for this instance.</param>
+    /// <returns>A <see cref="string"/> representation of this <see cref="ResourceKey&lt;T&gt;"/>.</returns>
+    /// <exception cref="FormatException"><paramref name="format"/> is invalid.</exception>
+    [System.Diagnostics.Contracts.Pure]
+    public string ToString(string? format, IFormatProvider? formatProvider)
+    {
+        return format?.ToUpperInvariant() switch
+        {
+            "L" => $"{Registry.ToString("P", formatProvider)}.{Entry.ToString("D", formatProvider)}",
+            "G" or null => ToString(),
+            _ => throw new FormatException("Unknown format string: " + format),
+        };
+    }
 }
 
 /// <summary>

@@ -20,9 +20,6 @@ public class FrorgBattle() : FrorgGameBase("FrorgBattleV4", 640, 480, false)
     /// </summary>
     public const string DefaultNamespace = "frorgbattle";
 
-    private readonly Decider _battleDecider = new();
-    private Vector2 _pos = Vector2.Zero;
-
     // Non-graphical resources and initialization
     protected override void Initialize()
     {

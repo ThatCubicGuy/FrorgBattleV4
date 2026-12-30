@@ -131,10 +131,10 @@ public sealed partial class BattleManager
             var output = new StringBuilder();
             foreach (var team in _teams)
             {
-                output.AppendLine($"{team.Uid}:");
+                output.Append(team.Uid).AppendLine(":");
                 foreach (var member in team.GetAllMembers())
                 {
-                    output.AppendLine($"{_fighters[member].Owner}");
+                    output.Append(_fighters[member].Owner).AppendLine();
                 }
             }
 

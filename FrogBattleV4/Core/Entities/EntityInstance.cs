@@ -106,17 +106,17 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
     {
         var markedForDeath = new List<StatusEffectId>();
 
-        foreach (var effect in ActiveEffects)
+        foreach (var (id, effect) in _activeEffects)
         {
             effect.OnTick(moment, env, builder);
-            if (effect.ShouldRemove()) markedForDeath.Add(effect.Id);
+            if (effect.ShouldRemove()) markedForDeath.Add(id);
         }
 
         foreach (var effect in markedForDeath)
         {
             _activeEffects.Remove(effect);
         }
-        
+
         // Consumable cooldowns
         if (moment is TurnMoment.End)
         {
@@ -145,13 +145,9 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
 
     public bool RemoveStatusEffect(StatusEffectId effect) => _activeEffects.Remove(effect);
 
-    /// <summary>
-    /// Returns a new set of default pools (Hp, Energy, Shield, Overheal)
-    /// with the pools of the given definition and team appended.
-    /// </summary>
-    /// <param name="definition">Definition to get the pools from.</param>
-    /// <param name="team">Team that this entity is a part of. Needed for common pools.</param>
-    /// <returns>An ImmutableDictionary containing a new set of pools.</returns>
+    // Returns a new set of default pools (Hp, Energy, Shield, Overheal)
+    // with the pools of the given definition and team appended.
+    // Returns an ImmutableDictionary containing a new set of pools.
     private static ImmutableDictionary<PoolName, Pool> BasePools(Fighter definition, TeamInstance team)
     {
         var maxHp = definition.Stats[StatName.MaxHp];
@@ -180,13 +176,9 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         return result.ToImmutableDictionary();
     }
 
-    /// <summary>
-    /// Returns a new set of default counters (Barrier)
-    /// with the counters of the given definition and team appended.
-    /// </summary>
-    /// <param name="definition">Definition to get the counters from.</param>
-    /// <param name="team">Team that this entity is a part of. Needed for common counters.</param>
-    /// <returns>An ImmutableDictionary containing a new set of counters.</returns>
+    // Returns a new set of default counters (Barrier)
+    // with the counters of the given definition and team appended.
+    // Returns an ImmutableDictionary containing a new set of counters.
     private static ImmutableDictionary<CounterName, Counter> BaseCounters(Fighter definition, TeamInstance team)
     {
         var result = new Dictionary<CounterName, Counter>
@@ -207,22 +199,16 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         return result.ToImmutableDictionary();
     }
 
-    /// <summary>
-    /// Gets the shards of this fighter definition.
-    /// </summary>
-    /// <param name="definition">Definition to get the shards from.</param>
-    /// <returns>An ImmutableArray containing every shard that this fighter may use.</returns>
+    // Gets the shards of this fighter definition.
+    // Returns an ImmutableArray containing every shard that this fighter may use.
     private static ImmutableArray<ShardId> GetShards(Fighter definition)
     {
         // Not much right now, but added here for extra :potential:
         return definition.Shards;
     }
 
-    /// <summary>
-    /// Creates a dictionary for consumable instances given a definition, for initialization purposes.
-    /// </summary>
-    /// <param name="definition">Definition to get the consumables from.</param>
-    /// <returns>An ImmutableDictionary containing fresh consumable instances.</returns>
+    // Creates a dictionary for consumable instances given a definition, for initialization purposes.
+    // Returns an ImmutableDictionary containing fresh consumable instances.
     private static ImmutableDictionary<ConsumableId, ConsumableInstance> GetConsumables(Fighter definition)
     {
         var result = new Dictionary<ConsumableId, ConsumableInstance>(definition.Consumables.Length);
@@ -235,11 +221,8 @@ public class EntityInstance(Fighter definition, TeamInstance team) : UniquelyIde
         return result.ToImmutableDictionary();
     }
 
-    /// <summary>
-    /// Retrieves the list of passive modifiers from a given definition, for initialization purposes.
-    /// </summary>
-    /// <param name="definition">Definition to get the modifiers from.</param>
-    /// <returns>An ImmutableList of every passive modifier of this fighter, along with their base stats.</returns>
+    // Retrieves the list of passive modifiers from a given definition, for initialization purposes.
+    // Returns an ImmutableList of every passive modifier of this fighter, along with their base stats.
     private static ImmutableList<PassiveModifier> GetPassiveModifiers(Fighter definition)
     {
         // ReSharper disable once UseCollectionExpression because it would look quite a bit less readable

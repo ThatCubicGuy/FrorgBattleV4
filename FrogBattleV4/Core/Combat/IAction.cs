@@ -4,9 +4,26 @@ using FrogBattleV4.Core.Decisions;
 
 namespace FrogBattleV4.Core.Combat;
 
+// Note: Could probably be an abstract class.
 public interface IAction
 {
+    /// <summary>
+    /// Gets the entity taking action in this <see cref="IAction"/>.
+    /// </summary>
     EntityUid Actor { get; }
+
+    /// <summary>
+    /// Indicates whether this action should be rescheduled after it ends.
+    /// The action value it will be enqueued with is 10,000 / SPD of Actor.
+    /// </summary>
+    bool Periodic { get; }
+
+    /// <summary>
+    /// Indicates whether status effects, mutators, and others should tick during this action.
+    /// </summary>
+    bool TicksEffects { get; }
+
+    // ^ Pretty silly implementation for these...
     Task<TurnDecision> GetDecisionAsync(BattleEnvironment env, CancellationToken token);
 }
 
@@ -22,6 +39,9 @@ public record InstantAction(EntityUid Actor, TurnDecision Decision) : IAction
     {
         return Task.FromResult(Decision);
     }
+
+    bool IAction.Periodic => false;
+    bool IAction.TicksEffects => false;
 }
 
 /// <summary>
@@ -35,4 +55,7 @@ public record ScheduledTurn(EntityUid Actor, double BaseActionValue, IDecisionPr
     {
         return DecisionProvider.GetSelectionAsync(new PlayerDecisionRequest(Actor, env), token);
     }
+
+    bool IAction.Periodic => true;
+    bool IAction.TicksEffects => true;
 }

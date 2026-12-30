@@ -42,13 +42,12 @@ public sealed partial class BattleManager
 
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        // TODO (Nova): incomplete
-        foreach (var turn in GetScheduledActions(Entities.Keys))
+        foreach (var turn in GetScheduledTurns(Entities.Keys))
         {
             _scheduler.Schedule(turn);
         }
 
-        OnBattleStarted(new BattleStartedEventArgs { });
+        OnBattleStarted(new BattleStartedEventArgs());
         IAction? previous = null;
         while (!cancellationToken.IsCancellationRequested && Teams.Count > 1 && _scheduler.MoveNext())
         {
@@ -56,11 +55,18 @@ public sealed partial class BattleManager
             var action = _scheduler.Current;
             _commandBuilder = new CommandBuilder();
 
-            // TODO (Nova): Status effect ticks should only happen on *scheduled* turns, not instant actions
-            if (previous is not null) Entities[previous.Actor].Tick(TurnMoment.End, env, _commandBuilder);
+            if (previous is { TicksEffects: true })
+            {
+                Entities[previous.Actor].Tick(TurnMoment.End, env, _commandBuilder);
+            }
+
             previous = action;
-            // Tick current entity's start mutators
-            Entities[action.Actor].Tick(TurnMoment.Start, env, _commandBuilder);
+
+            if (action.TicksEffects)
+            {
+                // Tick current entity's start mutators
+                Entities[action.Actor].Tick(TurnMoment.Start, env, _commandBuilder);
+            }
 
             // Mutator commands are executed separately
             _commandBuilder.Flush(_commandResolver);
@@ -75,8 +81,6 @@ public sealed partial class BattleManager
 
             // Player decision happens here
             var decision = await action.GetDecisionAsync(env, cancellationToken);
-            await Console.Out.WriteLineAsync($"Entity {action.Actor} decided {decision.GetType().Name}",
-                cancellationToken);
 
             switch (decision)
             {
@@ -86,9 +90,6 @@ public sealed partial class BattleManager
                 case ConsumableDecision consumableDecision:
                     ExecuteConsumable(consumableDecision, action, env);
                     break;
-                default:
-                    Logger.WriteLog("Unhandled decision type: " + decision.GetType().Name);
-                    break;
             }
 
             // Flush added commands
@@ -97,12 +98,11 @@ public sealed partial class BattleManager
             _commandBuilder.FlushClean(_commandResolver);
             // TODO: Rework these ^
 
-            // Reschedule actions
-            _scheduler.Schedule(new ScheduledTurn(action.Actor, 10000 / new StatQuery
+            if (action.Periodic)
             {
-                Subject = action.Actor,
-                Stat = StatName.Spd,
-            }.Calculate(env), Teams[Entities[action.Actor].Team].Provider));
+                // Reschedule actions
+                _scheduler.Schedule(GetScheduledTurn(action.Actor));
+            }
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -140,7 +140,7 @@ public sealed partial class BattleManager
         return new BattleEnvironment(Entities, Teams, [ /*TODO*/]);
     }
 
-    private ScheduledTurn GetScheduledAction(EntityUid entity)
+    private ScheduledTurn GetScheduledTurn(EntityUid entity)
     {
         return new ScheduledTurn(entity, 10000 / new StatQuery
         {
@@ -149,7 +149,7 @@ public sealed partial class BattleManager
         }.Calculate(GetEnvironment()), Teams[Entities[entity].Team].Provider);
     }
 
-    private IEnumerable<ScheduledTurn> GetScheduledActions(IEnumerable<EntityUid> entities)
+    private IEnumerable<ScheduledTurn> GetScheduledTurns(IEnumerable<EntityUid> entities)
     {
         // Small optimization to avoid getting a new environment for each entity
         var env = GetEnvironment();

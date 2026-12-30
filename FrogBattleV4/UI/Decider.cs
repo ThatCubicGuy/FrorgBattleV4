@@ -11,6 +11,9 @@ public class Decider : IDecisionProvider
 {
     [AllowNull] private TaskCompletionSource<TurnDecision> _selectionTcs;
 
+    /// <summary>
+    /// Raised before a call to <see cref="GetSelectionAsync"/> of this <see cref="Decider"/> returns.
+    /// </summary>
     public event EventHandler<PlayerDecisionRequest>? Deciding;
 
     /// <summary>
@@ -47,7 +50,7 @@ public class Decider : IDecisionProvider
         return _selectionTcs.Task.WaitAsync(cancellationToken);
     }
 
-    protected virtual void OnDeciding(PlayerDecisionRequest e)
+    private void OnDeciding(PlayerDecisionRequest e)
     {
         CurrentRequest = e;
         _selectionTcs = new TaskCompletionSource<TurnDecision>();

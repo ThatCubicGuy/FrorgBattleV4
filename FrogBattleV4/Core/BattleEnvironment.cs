@@ -170,43 +170,18 @@ public record BattleEnvironment
         return _entities[entity].ActiveEffects;
     }
 
+    // Asserts that the specified entity exists in the current environment.
     private void EnsureExists(EntityUid entity)
     {
-        if (!_entities.ContainsKey(entity)) throw new EntityMissingException(entity);
-    }
-
-    #endregion
-
-    #region Subtypes
-
-    /// <summary>
-    /// The exception that is thrown when an entity ID does not match any known entity.
-    /// </summary>
-    /// <param name="entity">The EntityUid that didn't match any entity in the current context.</param>
-    public class EntityMissingException(EntityUid entity) : ApplicationException
-    {
-        private readonly EntityUid _entity = entity;
-
-        public EntityUid Entity => _entity;
-
-        public override string Message => $"Entity {Entity} does not exist in the current battle!";
-    }
-
-    /// <summary>
-    /// The exception that is thrown when trying to add an entity beyond an accepted limit.
-    /// </summary>
-    /// <param name="limit">The limit that was exceeded.</param>
-    public class EntityLimitException(EntityUid entity, long limit) : ApplicationException
-    {
-        private readonly EntityUid _entity = entity;
-        private readonly long _limit = limit;
-
-        public EntityUid Entity => _entity;
-
-        public long Limit => _limit;
-
-        public override string Message => $"Entity {Entity} exceeded limit of {Limit} entities!";
+        if (!_entities.ContainsKey(entity)) throw new EntityNotFoundException(entity);
     }
 
     #endregion
 }
+
+/// <summary>
+/// The exception that is thrown when an entity ID does not match any known entity.
+/// </summary>
+/// <param name="entity">The <see cref="EntityUid"/> that didn't match any entity in the current context.</param>
+public class EntityNotFoundException(EntityUid entity)
+    : ApplicationException($"Entity {entity} does not exist in the current battle environment!");

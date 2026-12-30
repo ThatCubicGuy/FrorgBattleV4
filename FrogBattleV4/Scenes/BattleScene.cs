@@ -143,6 +143,8 @@ public class BattleScene(FrorgGameBase game, BattleManager battleManager) : Game
                     }
                 }
 
+                text = entity.ActiveEffects.Aggregate(text, (current, effect) => current + ' ' + effect);
+
                 SpriteBatch.DrawString(Game.GameFont, text, pos, color);
                 pos.Y += 20;
             }

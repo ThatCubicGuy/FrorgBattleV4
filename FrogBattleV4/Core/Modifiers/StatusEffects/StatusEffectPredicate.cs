@@ -23,7 +23,7 @@ public record StatusEffectPredicate(
 
     public bool Evaluate(StatusEffectInstance value)
     {
-        return AllowedTypes.HasFlag(ToFlagEnum(value.Definition.Type)) &&
+        return AllowedTypes.HasFlag(ToFlagEnum(value.Type)) &&
                (Turns.SafeEvaluate(value.Turns)) &&
                (Stacks.SafeEvaluate(value.Stacks));
     }

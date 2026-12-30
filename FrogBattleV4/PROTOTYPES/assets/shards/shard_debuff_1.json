@@ -9,7 +9,7 @@
       },
       "data": {
         "effect": "frorgbattle:effect_def_reduction",
-        "turns": 1,
+        "turns": 3,
         "stacks": 1
       }
     }
@@ -18,7 +18,5 @@
     "type": "filter",
     "rank_penalty": 0,
     "max_rank": 3
-  },
-  "modifiers": [],
-  "requirements": []
+  }
 }
