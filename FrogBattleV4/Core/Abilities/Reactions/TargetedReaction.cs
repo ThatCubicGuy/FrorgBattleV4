@@ -9,9 +9,9 @@ namespace FrogBattleV4.Core.Abilities.Reactions;
 /// </summary>
 /// <typeparam name="TEventArgs">
 /// Type of the event args handled by this reaction.
-/// Must extend <see cref="BattleCommandEventArgs"/>.
+/// Must extend <see cref="CommandEventArgs"/>.
 /// </typeparam>
-public abstract class TargetedReaction<TEventArgs> : Reaction<TEventArgs> where TEventArgs : BattleCommandEventArgs
+public abstract class TargetedReaction<TEventArgs> : Reaction<TEventArgs> where TEventArgs : CommandEventArgs
 {
     /// <summary>
     /// The entities that must be a sender of the battle command in order for this reaction to trigger.

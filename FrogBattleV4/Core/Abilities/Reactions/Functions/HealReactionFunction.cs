@@ -21,12 +21,12 @@ public class HealReactionFunction : CommandReactionFunction
         init => _healFlags &= value ? HealFlags.Revives : ~HealFlags.Revives;
     }
 
-    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, BattleCommandEventArgs args,
+    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, CommandEventArgs args,
         CommandBuilder builder)
     {
         if (args is not IDeltaEventArgs delta) return;
 
-        var commands = GetRelation(holder, env, delta).Select(relation => new HealCommand
+        var commands = GetRelation(holder, env, args).Select(relation => new HealCommand
         {
             Amount = delta.Delta * Ratio,
             Relation = relation,

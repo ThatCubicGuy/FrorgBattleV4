@@ -15,15 +15,15 @@ public abstract class CommandReactionFunction : ReactionFunction
     [JsonPropertyName("entity")]
     public FunctionTarget AffectedEntity { get; init; }
 
-    public override void HandleEvent(EntityUid holder, EventArgs args, BattleEnvironment env, CommandBuilder builder)
+    public sealed override void HandleEvent(EntityUid holder, EventArgs args, BattleEnvironment env, CommandBuilder builder)
     {
-        if (args is not BattleCommandEventArgs battleArgs) return;
+        if (args is not CommandEventArgs battleArgs) return;
 
         HandleEvent(holder, env, battleArgs, builder);
     }
 
     /// <summary>
-    /// Gets the relation contexts relevant to this reaction function based on the AffectedEntity property.
+    /// Gets the relation contexts relevant to this command reaction function based on the AffectedEntity property.
     /// The holder is always the actor.
     /// </summary>
     /// <param name="holder">Entity which launched this reaction function.</param>
@@ -31,8 +31,7 @@ public abstract class CommandReactionFunction : ReactionFunction
     /// <param name="args">CommandEventArgs for this reaction.</param>
     /// <returns>A collection of relation contexts with the targets of this function.</returns>
     /// <exception cref="NotSupportedException">Unknown FunctionTarget value.</exception>
-    protected IEnumerable<RelationContext> GetRelation(EntityUid holder, BattleEnvironment env,
-        IBattleCommandEventArgs args)
+    protected IEnumerable<RelationContext> GetRelation(EntityUid holder, BattleEnvironment env, CommandEventArgs args)
     {
         return (AffectedEntity switch
         {
@@ -49,6 +48,6 @@ public abstract class CommandReactionFunction : ReactionFunction
         });
     }
 
-    protected abstract void HandleEvent(EntityUid holder, BattleEnvironment env, BattleCommandEventArgs args,
+    protected abstract void HandleEvent(EntityUid holder, BattleEnvironment env, CommandEventArgs args,
         CommandBuilder builder);
 }

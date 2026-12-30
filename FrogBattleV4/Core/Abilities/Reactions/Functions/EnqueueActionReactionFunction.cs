@@ -10,7 +10,7 @@ public class EnqueueActionReactionFunction : CommandReactionFunction
 {
     public required ImmutableArray<ShardId> Link { get; init; }
     public required ActionType Type { get; init; }
-    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, BattleCommandEventArgs args,
+    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, CommandEventArgs args,
         CommandBuilder builder)
     {
         var commands = GetRelation(holder, env, args).Select(context => new EnqueueActionCommand

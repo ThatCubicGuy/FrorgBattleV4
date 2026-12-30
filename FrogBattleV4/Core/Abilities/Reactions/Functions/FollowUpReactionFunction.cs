@@ -9,7 +9,7 @@ namespace FrogBattleV4.Core.Abilities.Reactions.Functions;
 public class FollowUpReactionFunction : CommandReactionFunction
 {
     public required ImmutableArray<ShardId> Shards { get; init; }
-    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, BattleCommandEventArgs args,
+    protected override void HandleEvent(EntityUid holder, BattleEnvironment env, CommandEventArgs args,
         CommandBuilder builder)
     {
         var result = GetRelation(holder, env, args).Select(target =>
